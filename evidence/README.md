@@ -18,7 +18,7 @@ Everything here comes from the Nautilus run on 2026-12-18 (UTC), produced by `sc
 | `run_all.log` | Full driver log: CI wait, prep Job, experiment Job progress, aggregate table, commit |
 | `prep.log` | Prep Job: dataset listing on the PVC, recordings found and skipped (S26), feature extraction |
 | `pods_running.txt`, `pods_final.txt` | `kubectl get pods -o wide` during and after the Job (pod → node) |
-| `pods/*.log` | Output of each of the 27 experiment pods (every fold's accuracy line) |
+| `pods/*.log` | Output of the experiment pods (every fold's accuracy line). 21 of 27: the six pods on `ry-gpu-08.sdsc` (indices 0, 1, 2, 6, 7, 22) were gone from the cluster when logs were collected, but their fold results are in `reports/fold_results/` and they appear in `pods_running.txt` and the screenshots |
 | `job_describe.txt`, `job_times.txt` | `kubectl describe job` and the Job's start/completion times |
 | `top_pods.txt` | `kubectl top pods` every 30 s: 0.93–1.00 CPU and 71–174 MiB per pod (request: 1 CPU / 2 GiB) |
 | `aggregate.txt` | Mean ± SD of every protocol × model, as printed by `main.py --aggregate` |
