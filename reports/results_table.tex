@@ -2,19 +2,19 @@
 \toprule
 Protocol & Model & Folds & Window acc. (\%) & Macro-F1 (\%) & Recording acc. (\%) \\
 \midrule
-Random windows (leaky) & Logistic regression & 5 & 58.8 $\pm$ 1.0 & 58.7 $\pm$ 1.0 & 85.7 $\pm$ 1.7 \\
+Random windows (leaky) & Logistic regression & 5 & 58.8 $\pm$ 1.0 & 58.7 $\pm$ 1.0 & 85.9 $\pm$ 1.8 \\
 Random windows (leaky) & RBF SVM & 5 & 89.0 $\pm$ 0.4 & 89.0 $\pm$ 0.4 & 100.0 $\pm$ 0.0 \\
-Random windows (leaky) & PCA + MLP & 5 & 95.0 $\pm$ 0.2 & 95.0 $\pm$ 0.2 & 100.0 $\pm$ 0.0 \\
+Random windows (leaky) & PCA + MLP & 5 & 95.3 $\pm$ 0.3 & 95.3 $\pm$ 0.3 & 100.0 $\pm$ 0.0 \\
 Pooled recordings & Logistic regression & 1 & 27.5 $\pm$ 0.0 & 27.9 $\pm$ 0.0 & 22.7 $\pm$ 0.0 \\
 Pooled recordings & RBF SVM & 1 & 12.3 $\pm$ 0.0 & 13.5 $\pm$ 0.0 & 4.5 $\pm$ 0.0 \\
-Pooled recordings & PCA + MLP & 1 & 31.8 $\pm$ 0.0 & 32.7 $\pm$ 0.0 & 36.4 $\pm$ 0.0 \\
-Within-subject time block & Logistic regression & 27 & 80.5 $\pm$ 9.3 & 80.1 $\pm$ 9.5 & 93.5 $\pm$ 11.2 \\
+Pooled recordings & PCA + MLP & 1 & 33.5 $\pm$ 0.0 & 34.4 $\pm$ 0.0 & 36.4 $\pm$ 0.0 \\
+Within-subject time block & Logistic regression & 27 & 80.5 $\pm$ 9.3 & 80.1 $\pm$ 9.5 & 94.4 $\pm$ 10.6 \\
 Within-subject time block & RBF SVM & 27 & 83.5 $\pm$ 7.8 & 83.0 $\pm$ 8.3 & 94.4 $\pm$ 10.6 \\
-Within-subject time block & PCA + MLP & 27 & 81.8 $\pm$ 8.6 & 81.3 $\pm$ 9.0 & 93.5 $\pm$ 11.2 \\
-Leave-one-subject-out & Logistic regression & 27 & 46.6 $\pm$ 10.0 & 45.3 $\pm$ 10.5 & 60.2 $\pm$ 24.3 \\
+Within-subject time block & PCA + MLP & 27 & 81.1 $\pm$ 8.7 & 80.7 $\pm$ 9.0 & 94.4 $\pm$ 10.6 \\
+Leave-one-subject-out & Logistic regression & 27 & 46.6 $\pm$ 10.1 & 45.3 $\pm$ 10.6 & 62.0 $\pm$ 23.4 \\
 Leave-one-subject-out & RBF SVM & 27 & 45.7 $\pm$ 15.3 & 41.6 $\pm$ 17.2 & 50.9 $\pm$ 23.5 \\
-Leave-one-subject-out & PCA + MLP & 27 & 74.9 $\pm$ 11.9 & 73.7 $\pm$ 12.9 & 89.8 $\pm$ 15.9 \\
+Leave-one-subject-out & PCA + MLP & 27 & 74.4 $\pm$ 11.6 & 73.4 $\pm$ 12.6 & 88.9 $\pm$ 14.4 \\
 LOSO + subject z-score & RBF SVM & 27 & 82.3 $\pm$ 13.2 & 82.2 $\pm$ 13.3 & 97.2 $\pm$ 14.4 \\
-LOSO + subject z-score & PCA + MLP & 27 & 83.6 $\pm$ 11.2 & 83.6 $\pm$ 11.3 & 98.1 $\pm$ 9.6 \\
+LOSO + subject z-score & PCA + MLP & 27 & 84.0 $\pm$ 11.1 & 83.9 $\pm$ 11.2 & 98.1 $\pm$ 9.6 \\
 \bottomrule
 \end{tabular}

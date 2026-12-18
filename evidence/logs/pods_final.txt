@@ -1,0 +1,22 @@
+NAME                          READY   STATUS      RESTARTS   AGE     IP               NODE                                   NOMINATED NODE   READINESS GATES
+job-bxnwx2-gameemo-10-z46jt   0/1     Completed   0          8m18s   10.244.117.156   fiona.hpc.okstate.edu                  <none>           <none>
+job-bxnwx2-gameemo-11-pdkgv   0/1     Completed   0          8m18s   10.244.111.127   fiona8.ucsc.edu                        <none>           <none>
+job-bxnwx2-gameemo-12-2jx8g   0/1     Completed   0          8m18s   10.244.99.116    k8s-gpu-2.ucsc.edu                     <none>           <none>
+job-bxnwx2-gameemo-13-wlz47   0/1     Completed   0          8m18s   10.244.207.244   k8s-chase-ci-04.calit2.optiputer.net   <none>           <none>
+job-bxnwx2-gameemo-14-9mjdq   0/1     Completed   0          8m18s   10.244.111.93    fiona8.ucsc.edu                        <none>           <none>
+job-bxnwx2-gameemo-15-9gg2m   0/1     Completed   0          8m18s   10.244.150.203   k8s-haosu-11.sdsc.optiputer.net        <none>           <none>
+job-bxnwx2-gameemo-16-8m74r   0/1     Completed   0          8m18s   10.244.77.74     k8s-chase-ci-01.calit2.optiputer.net   <none>           <none>
+job-bxnwx2-gameemo-17-62r6h   0/1     Completed   0          8m18s   10.244.11.245    exp-19-10.sdsc.optiputer.net           <none>           <none>
+job-bxnwx2-gameemo-18-pdrk9   0/1     Completed   0          8m18s   10.244.247.234   rci-tide-gpu-06.sdsu.edu               <none>           <none>
+job-bxnwx2-gameemo-19-dbrt4   0/1     Completed   0          8m18s   10.244.99.99     k8s-gpu-2.ucsc.edu                     <none>           <none>
+job-bxnwx2-gameemo-20-5m848   0/1     Completed   0          8m18s   10.244.51.82     usra-sti-02.uah.edu                    <none>           <none>
+job-bxnwx2-gameemo-21-r8klg   0/1     Completed   0          8m18s   10.244.72.241    ucm-fiona01.ucmerced.edu               <none>           <none>
+job-bxnwx2-gameemo-23-qrzgn   0/1     Completed   0          8m18s   10.244.72.211    ucm-fiona01.ucmerced.edu               <none>           <none>
+job-bxnwx2-gameemo-24-5hw7f   0/1     Completed   0          8m18s   10.244.11.247    exp-19-10.sdsc.optiputer.net           <none>           <none>
+job-bxnwx2-gameemo-25-gsx8s   0/1     Completed   0          8m18s   10.244.111.84    fiona8.ucsc.edu                        <none>           <none>
+job-bxnwx2-gameemo-26-47js5   0/1     Completed   0          8m18s   10.244.150.247   k8s-haosu-11.sdsc.optiputer.net        <none>           <none>
+job-bxnwx2-gameemo-3-g29wg    0/1     Completed   0          8m18s   10.244.77.105    k8s-chase-ci-01.calit2.optiputer.net   <none>           <none>
+job-bxnwx2-gameemo-4-5b889    0/1     Completed   0          8m18s   10.244.177.198   jax-ps.jsu.edu                         <none>           <none>
+job-bxnwx2-gameemo-5-cz6gk    0/1     Completed   0          8m18s   10.244.207.227   k8s-chase-ci-04.calit2.optiputer.net   <none>           <none>
+job-bxnwx2-gameemo-8-57vws    0/1     Completed   0          8m18s   10.244.203.20    suncave-17                             <none>           <none>
+job-bxnwx2-gameemo-9-hqnnq    0/1     Completed   0          8m18s   10.244.77.77     k8s-chase-ci-01.calit2.optiputer.net   <none>           <none>

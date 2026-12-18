@@ -1,0 +1,34 @@
+== 03:34:47
+job-bxnwx2-gameemo-11-pdkgv   995m   101Mi   
+job-bxnwx2-gameemo-12-2jx8g   977m   174Mi   
+job-bxnwx2-gameemo-14-9mjdq   996m   100Mi   
+job-bxnwx2-gameemo-21-r8klg   988m   100Mi   
+job-bxnwx2-gameemo-23-qrzgn   930m   71Mi    
+job-bxnwx2-gameemo-25-gsx8s   993m   100Mi   
+job-bxnwx2-gameemo-3-g29wg    996m   100Mi   
+== 03:35:17
+job-bxnwx2-gameemo-23-qrzgn   999m   158Mi   
+== 03:35:48
+error: Metrics not available for pod gp-engine-mizzou-dsa-cloud/job-bxnwx2-gameemo-0-z69p6, age: 2m32.779009185s
+== 03:36:18
+error: Metrics not available for pod gp-engine-mizzou-dsa-cloud/job-bxnwx2-gameemo-0-z69p6, age: 3m3.294896402s
+== 03:36:49
+error: Metrics not available for pod gp-engine-mizzou-dsa-cloud/job-bxnwx2-gameemo-0-z69p6, age: 3m33.78521394s
+== 03:37:19
+error: Metrics not available for pod gp-engine-mizzou-dsa-cloud/job-bxnwx2-gameemo-0-z69p6, age: 4m4.282651105s
+== 03:37:50
+error: Metrics not available for pod gp-engine-mizzou-dsa-cloud/job-bxnwx2-gameemo-0-z69p6, age: 4m34.803171313s
+== 03:38:20
+error: Metrics not available for pod gp-engine-mizzou-dsa-cloud/job-bxnwx2-gameemo-0-z69p6, age: 5m5.302711585s
+== 03:38:51
+error: Metrics not available for pod gp-engine-mizzou-dsa-cloud/job-bxnwx2-gameemo-0-z69p6, age: 5m35.807777961s
+== 03:39:21
+error: Metrics not available for pod gp-engine-mizzou-dsa-cloud/job-bxnwx2-gameemo-0-z69p6, age: 6m6.294370642s
+== 03:39:52
+job-bxnwx2-gameemo-26-47js5   90m   94Mi   
+== 03:40:22
+job-bxnwx2-gameemo-26-47js5   997m   166Mi   
+== 03:40:53
+job-bxnwx2-gameemo-15-9gg2m   696m   167Mi   
+== 03:41:24
+error: Metrics not available for pod gp-engine-mizzou-dsa-cloud/job-bxnwx2-gameemo-10-z46jt, age: 8m7.601400767s

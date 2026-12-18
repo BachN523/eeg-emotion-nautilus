@@ -11,41 +11,41 @@
   "n_test_windows": 592,
   "n_features": 70,
   "seed": 42,
-  "runtime_seconds": 6.99,
-  "host": "jupyter-bxnwx2-missouri-edu---76486ace",
-  "window_accuracy": 0.7719594594594594,
-  "macro_f1": 0.7722053306282914,
+  "runtime_seconds": 16.88,
+  "host": "job-bxnwx2-gameemo-23",
+  "window_accuracy": 0.8716216216216216,
+  "macro_f1": 0.8722306742431272,
   "trial_accuracy": 1.0,
   "per_class_recall": {
-    "boring": 0.5202702702702703,
-    "calm": 0.8851351351351351,
-    "horror": 0.7837837837837838,
-    "funny": 0.8986486486486487
+    "boring": 0.918918918918919,
+    "calm": 0.8513513513513513,
+    "horror": 0.8648648648648649,
+    "funny": 0.8513513513513513
   },
   "confusion_matrix": [
     [
-      77,
-      57,
-      6,
-      8
-    ],
-    [
-      4,
-      131,
-      0,
-      13
-    ],
-    [
+      136,
+      8,
       2,
-      27,
-      116,
+      2
+    ],
+    [
+      16,
+      126,
+      3,
       3
     ],
     [
-      1,
-      13,
-      1,
-      133
+      2,
+      14,
+      128,
+      4
+    ],
+    [
+      3,
+      11,
+      8,
+      126
     ]
   ],
   "n_test_trials": 4

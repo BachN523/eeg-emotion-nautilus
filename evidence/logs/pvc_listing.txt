@@ -1,0 +1,10 @@
+total 13572
+drwxr-xr-x 6 root root        7 Dec 18 03:43 .
+drwxr-xr-x 1 root root     4096 Dec 18 03:42 ..
+-rw-r--r-- 1 root root  8400096 Dec 18 03:32 gameemo_de.npz
+drwxr-xr-x 3 root root        3 Dec 18 02:32 gameemo_raw
+-rw-r--r-- 1 1000 users 5070128 Nov 15 04:37 image1.npy
+-rw-r--r-- 1 1000 users  422628 Nov 15 04:37 image2.npy
+drwxr-xr-x 3 root root        1 Nov 21 22:12 project1
+drwxr-xr-x 3 root root        4 Dec 18 03:43 reports
+drwxr-xr-x 6 root root        5 Dec 18 03:42 results

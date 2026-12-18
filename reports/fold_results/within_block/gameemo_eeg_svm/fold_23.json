@@ -11,10 +11,10 @@
   "n_test_windows": 172,
   "n_features": 70,
   "seed": 42,
-  "runtime_seconds": 0.12,
-  "host": "jupyter-bxnwx2-missouri-edu---76486ace",
+  "runtime_seconds": 0.52,
+  "host": "job-bxnwx2-gameemo-23",
   "window_accuracy": 0.9069767441860465,
-  "macro_f1": 0.9047199514674111,
+  "macro_f1": 0.9047199514674109,
   "trial_accuracy": 1.0,
   "per_class_recall": {
     "boring": 0.9302325581395349,

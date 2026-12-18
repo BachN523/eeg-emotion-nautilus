@@ -1,0 +1,16 @@
+protocol       run                            folds     window acc       macro-F1      trial acc
+loso           gameemo_eeg_logreg                27  0.466 ± 0.101  0.453 ± 0.106  0.620 ± 0.234
+loso           gameemo_eeg_mlp                   27  0.744 ± 0.116  0.734 ± 0.126  0.889 ± 0.144
+loso           gameemo_eeg_mlp_snorm             27  0.840 ± 0.111  0.839 ± 0.112  0.981 ± 0.096
+loso           gameemo_eeg_svm                   27  0.457 ± 0.153  0.416 ± 0.172  0.509 ± 0.235
+loso           gameemo_eeg_svm_snorm             27  0.823 ± 0.132  0.822 ± 0.133  0.972 ± 0.144
+pooled         gameemo_eeg_logreg                 1  0.275 ± 0.000  0.279 ± 0.000  0.227 ± 0.000
+pooled         gameemo_eeg_mlp                    1  0.335 ± 0.000  0.344 ± 0.000  0.364 ± 0.000
+pooled         gameemo_eeg_svm                    1  0.123 ± 0.000  0.135 ± 0.000  0.045 ± 0.000
+random_window  gameemo_eeg_logreg                 5  0.588 ± 0.010  0.587 ± 0.010  0.859 ± 0.018
+random_window  gameemo_eeg_mlp                    5  0.953 ± 0.003  0.953 ± 0.003  1.000 ± 0.000
+random_window  gameemo_eeg_svm                    5  0.890 ± 0.004  0.890 ± 0.004  1.000 ± 0.000
+within_block   gameemo_eeg_logreg                27  0.805 ± 0.093  0.801 ± 0.095  0.944 ± 0.106
+within_block   gameemo_eeg_mlp                   27  0.811 ± 0.087  0.807 ± 0.090  0.944 ± 0.106
+within_block   gameemo_eeg_svm                   27  0.835 ± 0.078  0.830 ± 0.083  0.944 ± 0.106
+wrote /data/results/summary.csv

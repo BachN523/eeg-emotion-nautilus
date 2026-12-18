@@ -1,0 +1,13 @@
+pod index 3 on job-bxnwx2-gameemo-3, features /data/gameemo_de.npz, results /data/results
+[loso fold 3] held-out subject 4 | gameemo_eeg_logreg | window acc 0.383, macro-F1 0.345, trial acc 0.500 | 1.6s -> /data/results/loso/gameemo_eeg_logreg/fold_03.json
+[within_block fold 3] subject 4: first 70% of each recording trains, rest tests | gameemo_eeg_logreg | window acc 0.814, macro-F1 0.774, trial acc 0.750 | 0.24s -> /data/results/within_block/gameemo_eeg_logreg/fold_03.json
+[random_window fold 3] random windows, fold 4/5 | gameemo_eeg_logreg | window acc 0.587, macro-F1 0.585, trial acc 0.880 | 0.88s -> /data/results/random_window/gameemo_eeg_logreg/fold_03.json
+[loso fold 3] held-out subject 4 | gameemo_eeg_svm | window acc 0.720, macro-F1 0.707, trial acc 0.750 | 18.9s -> /data/results/loso/gameemo_eeg_svm/fold_03.json
+[within_block fold 3] subject 4: first 70% of each recording trains, rest tests | gameemo_eeg_svm | window acc 0.826, macro-F1 0.808, trial acc 0.750 | 0.08s -> /data/results/within_block/gameemo_eeg_svm/fold_03.json
+[random_window fold 3] random windows, fold 4/5 | gameemo_eeg_svm | window acc 0.888, macro-F1 0.888, trial acc 1.000 | 17.62s -> /data/results/random_window/gameemo_eeg_svm/fold_03.json
+[loso fold 3] held-out subject 4 | gameemo_eeg_mlp | window acc 0.818, macro-F1 0.806, trial acc 1.000 | 9.54s -> /data/results/loso/gameemo_eeg_mlp/fold_03.json
+[within_block fold 3] subject 4: first 70% of each recording trains, rest tests | gameemo_eeg_mlp | window acc 0.942, macro-F1 0.941, trial acc 1.000 | 0.39s -> /data/results/within_block/gameemo_eeg_mlp/fold_03.json
+[random_window fold 3] random windows, fold 4/5 | gameemo_eeg_mlp | window acc 0.952, macro-F1 0.952, trial acc 1.000 | 8.95s -> /data/results/random_window/gameemo_eeg_mlp/fold_03.json
+[loso fold 3] held-out subject 4 | gameemo_eeg_svm_snorm | window acc 0.872, macro-F1 0.871, trial acc 1.000 | 19.3s -> /data/results/loso/gameemo_eeg_svm_snorm/fold_03.json
+[loso fold 3] held-out subject 4 | gameemo_eeg_mlp_snorm | window acc 0.856, macro-F1 0.855, trial acc 1.000 | 9.77s -> /data/results/loso/gameemo_eeg_mlp_snorm/fold_03.json
+pod index 3 done

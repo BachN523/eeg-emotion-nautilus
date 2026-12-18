@@ -150,3 +150,118 @@ ValueError: all the input array dimensions except for the concatenation axis mus
 [03:05:34] Kaggle secret ready
 fatal: unable to access 'https://gitlab.nrp-nautilus.io/bxnwx2/eeg-emotion-nautilus.git/': The requested URL returned error: 500
 [03:05:37] STOPPED: git push failed (token needs write_repository)
+[03:26:59] === Nautilus run started (commit 21ebf8e0)
+[03:26:59] using Kaggle access token ~/.kaggle/access_token
+[03:27:05] Kaggle secret ready
+To https://gitlab.nrp-nautilus.io/bxnwx2/eeg-emotion-nautilus.git
+   3b5fc93..21ebf8e  main -> main
+[03:27:09] waiting for the GitLab CI pipeline that builds gitlab-registry.nrp-nautilus.io/bxnwx2/eeg-emotion-nautilus:21ebf8e0
+[03:27:09] pipeline: pending
+[03:27:30] pipeline: running
+[03:27:50] pipeline: running
+[03:28:11] pipeline: running
+[03:28:32] pipeline: running
+[03:28:52] pipeline: running
+[03:29:13] pipeline: running
+[03:29:34] pipeline: running
+[03:29:54] pipeline: running
+[03:30:15] pipeline: running
+[03:30:36] pipeline: running
+[03:30:56] pipeline: running
+[03:31:17] pipeline: running
+[03:31:38] pipeline: success
+job.batch/job-bxnwx2-prep created
+[03:31:41] job-bxnwx2-prep: 0/1 pods succeeded, 0 failed attempts
+[03:32:12] job-bxnwx2-prep: 0/1 pods succeeded, 0 failed attempts
+[03:32:43] job-bxnwx2-prep: 0/1 pods succeeded, 0 failed attempts
+[03:33:14] job-bxnwx2-prep: 1/1 pods succeeded, 0 failed attempts
+/data/gameemo_raw/Dataset - Emotion Recognition data Based on EEG Signals and Computer Games/Database for Emotion Recognition System Based on EEG Signals and Various Computer Games - GAMEEMO/GAMEEMO/(S10)/Preprocessed EEG Data/.csv format/S10G3AllChannels.csv
+/data/gameemo_raw/Dataset - Emotion Recognition data Based on EEG Signals and Computer Games/Database for Emotion Recognition System Based on EEG Signals and Various Computer Games - GAMEEMO/GAMEEMO/(S10)/Raw EEG Data/.mat format/S10G4AllRawChannels.mat
+/data/gameemo_raw/Dataset - Emotion Recognition data Based on EEG Signals and Computer Games/Database for Emotion Recognition System Based on EEG Signals and Various Computer Games - GAMEEMO/GAMEEMO/(S10)/Raw EEG Data/.mat format/S10G2AllRawChannels.mat
+/data/gameemo_raw/Dataset - Emotion Recognition data Based on EEG Signals and Computer Games/Database for Emotion Recognition System Based on EEG Signals and Various Computer Games - GAMEEMO/GAMEEMO/(S10)/Raw EEG Data/.mat format/S10G1AllRawChannels.mat
+/data/gameemo_raw/Dataset - Emotion Recognition data Based on EEG Signals and Computer Games/Database for Emotion Recognition System Based on EEG Signals and Various Computer Games - GAMEEMO/GAMEEMO/(S10)/Raw EEG Data/.mat format/S10G3AllRawChannels.mat
+/data/gameemo_raw/Dataset - Emotion Recognition data Based on EEG Signals and Computer Games/Database for Emotion Recognition System Based on EEG Signals and Various Computer Games - GAMEEMO/GAMEEMO/(S10)/Raw EEG Data/.csv format/S10G4AllRawChannels.csv
+/data/gameemo_raw/Dataset - Emotion Recognition data Based on EEG Signals and Computer Games/Database for Emotion Recognition System Based on EEG Signals and Various Computer Games - GAMEEMO/GAMEEMO/(S10)/Raw EEG Data/.csv format/S10G3AllRawChannels.csv
+/data/gameemo_raw/Dataset - Emotion Recognition data Based on EEG Signals and Computer Games/Database for Emotion Recognition System Based on EEG Signals and Various Computer Games - GAMEEMO/GAMEEMO/(S10)/Raw EEG Data/.csv format/S10G2AllRawChannels.csv
+/data/gameemo_raw/Dataset - Emotion Recognition data Based on EEG Signals and Computer Games/Database for Emotion Recognition System Based on EEG Signals and Various Computer Games - GAMEEMO/GAMEEMO/(S10)/Raw EEG Data/.csv format/S10G1AllRawChannels.csv
+/data/gameemo_raw/Dataset - Emotion Recognition data Based on EEG Signals and Computer Games/Database for Emotion Recognition System Based on EEG Signals and Various Computer Games - GAMEEMO/GAMEEMO/(S10)/SAM Ratings/G2.pdf
+/data/gameemo_raw/Dataset - Emotion Recognition data Based on EEG Signals and Computer Games/Database for Emotion Recognition System Based on EEG Signals and Various Computer Games - GAMEEMO/GAMEEMO/(S10)/SAM Ratings/G4.pdf
+/data/gameemo_raw/Dataset - Emotion Recognition data Based on EEG Signals and Computer Games/Database for Emotion Recognition System Based on EEG Signals and Various Computer Games - GAMEEMO/GAMEEMO/(S10)/SAM Ratings/G3.pdf
+112 recordings, subjects [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28]
+  /data/gameemo_raw/Dataset - Emotion Recognition data Based on EEG Signals and Computer Games/Database for Emotion Recognition System Based on EEG Signals and Various Computer Games - GAMEEMO/GAMEEMO/(S01)/Preprocessed EEG Data/.csv format/S01G1AllChannels.csv: 38252 samples (298.8 s) x 14 channels
+warning: skipping /data/gameemo_raw/Dataset - Emotion Recognition data Based on EEG Signals and Computer Games/Database for Emotion Recognition System Based on EEG Signals and Various Computer Games - GAMEEMO/GAMEEMO/(S26)/Preprocessed EEG Data/.mat format/S26G1AllChannels.mat: shape (38252, 1), expected (samples, 14)
+warning: skipping /data/gameemo_raw/Dataset - Emotion Recognition data Based on EEG Signals and Computer Games/Database for Emotion Recognition System Based on EEG Signals and Various Computer Games - GAMEEMO/GAMEEMO/(S26)/Preprocessed EEG Data/.mat format/S26G2AllChannels.mat: shape (38252, 1), expected (samples, 14)
+warning: skipping /data/gameemo_raw/Dataset - Emotion Recognition data Based on EEG Signals and Computer Games/Database for Emotion Recognition System Based on EEG Signals and Various Computer Games - GAMEEMO/GAMEEMO/(S26)/Preprocessed EEG Data/.mat format/S26G3AllChannels.mat: shape (38252, 1), expected (samples, 14)
+warning: skipping /data/gameemo_raw/Dataset - Emotion Recognition data Based on EEG Signals and Computer Games/Database for Emotion Recognition System Based on EEG Signals and Various Computer Games - GAMEEMO/GAMEEMO/(S26)/Preprocessed EEG Data/.mat format/S26G4AllChannels.mat: shape (38252, 1), expected (samples, 14)
+warning: skipping /data/gameemo_raw/Dataset - Emotion Recognition data Based on EEG Signals and Computer Games/Database for Emotion Recognition System Based on EEG Signals and Various Computer Games - GAMEEMO/GAMEEMO/(S26)/Preprocessed EEG Data/.mat format/S26G1AllChannels.mat: shape (38252, 1), expected (samples, 14)
+warning: skipping /data/gameemo_raw/Dataset - Emotion Recognition data Based on EEG Signals and Computer Games/Database for Emotion Recognition System Based on EEG Signals and Various Computer Games - GAMEEMO/GAMEEMO/(S26)/Preprocessed EEG Data/.mat format/S26G2AllChannels.mat: shape (38252, 1), expected (samples, 14)
+warning: skipping /data/gameemo_raw/Dataset - Emotion Recognition data Based on EEG Signals and Computer Games/Database for Emotion Recognition System Based on EEG Signals and Various Computer Games - GAMEEMO/GAMEEMO/(S26)/Preprocessed EEG Data/.mat format/S26G3AllChannels.mat: shape (38252, 1), expected (samples, 14)
+warning: skipping /data/gameemo_raw/Dataset - Emotion Recognition data Based on EEG Signals and Computer Games/Database for Emotion Recognition System Based on EEG Signals and Various Computer Games - GAMEEMO/GAMEEMO/(S26)/Preprocessed EEG Data/.mat format/S26G4AllChannels.mat: shape (38252, 1), expected (samples, 14)
+GAMEEMO (preprocessed): 108 recordings used, 27 subjects, 15984 windows x 70 features
+warning: 4 recordings had no usable 14-channel copy and were skipped: ['S26G1', 'S26G2', 'S26G3', 'S26G4']
+wrote /data/gameemo_de.npz (15984 windows x 70 features)
+job.batch/job-bxnwx2-gameemo created
+[03:34:47] pods after 90 s:
+NAME                          READY   STATUS              RESTARTS   AGE   IP               NODE                                   NOMINATED NODE   READINESS GATES
+job-bxnwx2-gameemo-0-z69p6    0/1     Completed           0          91s   10.244.205.64    ry-gpu-08.sdsc.optiputer.net           <none>           <none>
+job-bxnwx2-gameemo-1-5x6fg    0/1     Completed           0          91s   10.244.205.72    ry-gpu-08.sdsc.optiputer.net           <none>           <none>
+job-bxnwx2-gameemo-10-z46jt   0/1     Completed           0          90s   10.244.117.156   fiona.hpc.okstate.edu                  <none>           <none>
+job-bxnwx2-gameemo-11-pdkgv   1/1     Running             0          90s   10.244.111.127   fiona8.ucsc.edu                        <none>           <none>
+job-bxnwx2-gameemo-12-2jx8g   1/1     Running             0          90s   10.244.99.116    k8s-gpu-2.ucsc.edu                     <none>           <none>
+job-bxnwx2-gameemo-13-wlz47   0/1     Completed           0          90s   10.244.207.244   k8s-chase-ci-04.calit2.optiputer.net   <none>           <none>
+job-bxnwx2-gameemo-14-9mjdq   1/1     Running             0          90s   10.244.111.93    fiona8.ucsc.edu                        <none>           <none>
+job-bxnwx2-gameemo-15-9gg2m   0/1     ContainerCreating   0          90s   <none>           k8s-haosu-11.sdsc.optiputer.net        <none>           <none>
+job-bxnwx2-gameemo-16-8m74r   0/1     Completed           0          90s   10.244.77.74     k8s-chase-ci-01.calit2.optiputer.net   <none>           <none>
+job-bxnwx2-gameemo-17-62r6h   0/1     Completed           0          90s   10.244.11.245    exp-19-10.sdsc.optiputer.net           <none>           <none>
+job-bxnwx2-gameemo-18-pdrk9   0/1     Completed           0          90s   10.244.247.234   rci-tide-gpu-06.sdsu.edu               <none>           <none>
+job-bxnwx2-gameemo-19-dbrt4   0/1     Completed           0          90s   10.244.99.99     k8s-gpu-2.ucsc.edu                     <none>           <none>
+job-bxnwx2-gameemo-2-vhp8r    0/1     Completed           0          91s   10.244.205.104   ry-gpu-08.sdsc.optiputer.net           <none>           <none>
+job-bxnwx2-gameemo-20-5m848   0/1     Completed           0          90s   10.244.51.82     usra-sti-02.uah.edu                    <none>           <none>
+job-bxnwx2-gameemo-21-r8klg   1/1     Running             0          90s   10.244.72.241    ucm-fiona01.ucmerced.edu               <none>           <none>
+job-bxnwx2-gameemo-22-8jldh   0/1     Completed           0          90s   10.244.205.124   ry-gpu-08.sdsc.optiputer.net           <none>           <none>
+job-bxnwx2-gameemo-23-qrzgn   1/1     Running             0          90s   10.244.72.211    ucm-fiona01.ucmerced.edu               <none>           <none>
+job-bxnwx2-gameemo-24-5hw7f   0/1     Completed           0          90s   10.244.11.247    exp-19-10.sdsc.optiputer.net           <none>           <none>
+job-bxnwx2-gameemo-25-gsx8s   1/1     Running             0          90s   10.244.111.84    fiona8.ucsc.edu                        <none>           <none>
+job-bxnwx2-gameemo-26-47js5   0/1     ContainerCreating   0          90s   <none>           k8s-haosu-11.sdsc.optiputer.net        <none>           <none>
+job-bxnwx2-gameemo-3-g29wg    1/1     Running             0          90s   10.244.77.105    k8s-chase-ci-01.calit2.optiputer.net   <none>           <none>
+job-bxnwx2-gameemo-4-5b889    0/1     Completed           0          90s   10.244.177.198   jax-ps.jsu.edu                         <none>           <none>
+job-bxnwx2-gameemo-5-cz6gk    0/1     Completed           0          90s   10.244.207.227   k8s-chase-ci-04.calit2.optiputer.net   <none>           <none>
+job-bxnwx2-gameemo-6-7lkwh    0/1     Completed           0          90s   10.244.205.81    ry-gpu-08.sdsc.optiputer.net           <none>           <none>
+job-bxnwx2-gameemo-7-wbm4g    0/1     Completed           0          90s   10.244.205.112   ry-gpu-08.sdsc.optiputer.net           <none>           <none>
+job-bxnwx2-gameemo-8-57vws    0/1     Completed           0          90s   10.244.203.20    suncave-17                             <none>           <none>
+job-bxnwx2-gameemo-9-hqnnq    0/1     Completed           0          90s   10.244.77.77     k8s-chase-ci-01.calit2.optiputer.net   <none>           <none>
+[03:34:48] job-bxnwx2-gameemo: 18/27 pods succeeded, 0 failed attempts
+[03:35:19] job-bxnwx2-gameemo: 24/27 pods succeeded, 0 failed attempts
+[03:35:51] job-bxnwx2-gameemo: 25/27 pods succeeded, 0 failed attempts
+[03:36:22] job-bxnwx2-gameemo: 25/27 pods succeeded, 0 failed attempts
+[03:36:53] job-bxnwx2-gameemo: 25/27 pods succeeded, 0 failed attempts
+[03:37:24] job-bxnwx2-gameemo: 25/27 pods succeeded, 0 failed attempts
+[03:37:55] job-bxnwx2-gameemo: 25/27 pods succeeded, 0 failed attempts
+[03:38:27] job-bxnwx2-gameemo: 25/27 pods succeeded, 0 failed attempts
+[03:38:58] job-bxnwx2-gameemo: 25/27 pods succeeded, 0 failed attempts
+[03:39:29] job-bxnwx2-gameemo: 25/27 pods succeeded, 0 failed attempts
+[03:40:00] job-bxnwx2-gameemo: 25/27 pods succeeded, 0 failed attempts
+[03:40:32] job-bxnwx2-gameemo: 25/27 pods succeeded, 0 failed attempts
+[03:41:03] job-bxnwx2-gameemo: 25/27 pods succeeded, 0 failed attempts
+[03:41:34] job-bxnwx2-gameemo: 27/27 pods succeeded, 0 failed attempts
+[03:41:34] job timing: start=2026-12-18T03:33:16Z completion=2026-12-18T03:41:21Z succeeded=27
+pod/pod-bxnwx2-pvc-shell created
+protocol       run                            folds     window acc       macro-F1      trial acc
+loso           gameemo_eeg_logreg                27  0.466 ± 0.101  0.453 ± 0.106  0.620 ± 0.234
+loso           gameemo_eeg_mlp                   27  0.744 ± 0.116  0.734 ± 0.126  0.889 ± 0.144
+loso           gameemo_eeg_mlp_snorm             27  0.840 ± 0.111  0.839 ± 0.112  0.981 ± 0.096
+loso           gameemo_eeg_svm                   27  0.457 ± 0.153  0.416 ± 0.172  0.509 ± 0.235
+loso           gameemo_eeg_svm_snorm             27  0.823 ± 0.132  0.822 ± 0.133  0.972 ± 0.144
+pooled         gameemo_eeg_logreg                 1  0.275 ± 0.000  0.279 ± 0.000  0.227 ± 0.000
+pooled         gameemo_eeg_mlp                    1  0.335 ± 0.000  0.344 ± 0.000  0.364 ± 0.000
+pooled         gameemo_eeg_svm                    1  0.123 ± 0.000  0.135 ± 0.000  0.045 ± 0.000
+random_window  gameemo_eeg_logreg                 5  0.588 ± 0.010  0.587 ± 0.010  0.859 ± 0.018
+random_window  gameemo_eeg_mlp                    5  0.953 ± 0.003  0.953 ± 0.003  1.000 ± 0.000
+random_window  gameemo_eeg_svm                    5  0.890 ± 0.004  0.890 ± 0.004  1.000 ± 0.000
+within_block   gameemo_eeg_logreg                27  0.805 ± 0.093  0.801 ± 0.095  0.944 ± 0.106
+within_block   gameemo_eeg_mlp                   27  0.811 ± 0.087  0.807 ± 0.090  0.944 ± 0.106
+within_block   gameemo_eeg_svm                   27  0.835 ± 0.078  0.830 ± 0.083  0.944 ± 0.106
+wrote /data/results/summary.csv
+total single-CPU compute: 20.9 min over 234 fits on 27 distinct hosts/pods
+wrote figures and tables to /data/reports (per-subject/confusion model: mlp)
+[03:43:06] results copied: 234 fold files, 6 figure files

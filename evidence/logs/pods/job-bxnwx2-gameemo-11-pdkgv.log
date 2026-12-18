@@ -1,0 +1,10 @@
+pod index 11 on job-bxnwx2-gameemo-11, features /data/gameemo_de.npz, results /data/results
+[loso fold 11] held-out subject 12 | gameemo_eeg_logreg | window acc 0.368, macro-F1 0.285, trial acc 0.500 | 2.76s -> /data/results/loso/gameemo_eeg_logreg/fold_11.json
+[within_block fold 11] subject 12: first 70% of each recording trains, rest tests | gameemo_eeg_logreg | window acc 0.727, macro-F1 0.712, trial acc 0.750 | 0.15s -> /data/results/within_block/gameemo_eeg_logreg/fold_11.json
+[loso fold 11] held-out subject 12 | gameemo_eeg_svm | window acc 0.378, macro-F1 0.319, trial acc 0.500 | 22.65s -> /data/results/loso/gameemo_eeg_svm/fold_11.json
+[within_block fold 11] subject 12: first 70% of each recording trains, rest tests | gameemo_eeg_svm | window acc 0.733, macro-F1 0.716, trial acc 1.000 | 0.14s -> /data/results/within_block/gameemo_eeg_svm/fold_11.json
+[loso fold 11] held-out subject 12 | gameemo_eeg_mlp | window acc 0.336, macro-F1 0.307, trial acc 0.500 | 14.2s -> /data/results/loso/gameemo_eeg_mlp/fold_11.json
+[within_block fold 11] subject 12: first 70% of each recording trains, rest tests | gameemo_eeg_mlp | window acc 0.698, macro-F1 0.685, trial acc 1.000 | 0.83s -> /data/results/within_block/gameemo_eeg_mlp/fold_11.json
+[loso fold 11] held-out subject 12 | gameemo_eeg_svm_snorm | window acc 0.269, macro-F1 0.265, trial acc 0.250 | 23.33s -> /data/results/loso/gameemo_eeg_svm_snorm/fold_11.json
+[loso fold 11] held-out subject 12 | gameemo_eeg_mlp_snorm | window acc 0.324, macro-F1 0.316, trial acc 0.500 | 14.99s -> /data/results/loso/gameemo_eeg_mlp_snorm/fold_11.json
+pod index 11 done
