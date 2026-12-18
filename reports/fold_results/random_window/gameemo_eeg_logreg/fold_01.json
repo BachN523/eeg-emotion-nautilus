@@ -1,0 +1,52 @@
+{
+  "dataset": "gameemo",
+  "protocol": "random_window",
+  "fold": 1,
+  "split": "random windows, fold 2/5",
+  "run": "gameemo_eeg_logreg",
+  "model": "logreg",
+  "subject_norm": false,
+  "test_subject": null,
+  "n_train_windows": 12787,
+  "n_test_windows": 3197,
+  "n_features": 70,
+  "seed": 42,
+  "runtime_seconds": 1.14,
+  "host": "jupyter-bxnwx2-missouri-edu---76486ace",
+  "window_accuracy": 0.5724116359086644,
+  "macro_f1": 0.5715577961778002,
+  "trial_accuracy": 0.8518518518518519,
+  "per_class_recall": {
+    "boring": 0.6170212765957447,
+    "calm": 0.49375,
+    "horror": 0.5619524405506884,
+    "funny": 0.6170212765957447
+  },
+  "confusion_matrix": [
+    [
+      493,
+      132,
+      97,
+      77
+    ],
+    [
+      168,
+      395,
+      118,
+      119
+    ],
+    [
+      104,
+      116,
+      449,
+      130
+    ],
+    [
+      88,
+      100,
+      118,
+      493
+    ]
+  ],
+  "n_test_trials": 108
+}

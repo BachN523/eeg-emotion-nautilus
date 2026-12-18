@@ -1,0 +1,67 @@
+Found 2 pods, using pod/job-bxnwx2-prep-drvmp
+== dataset on PVC
+2.3G	/data/gameemo_raw
+    221 csv
+      1 download_complete
+    224 mat
+      4 mp4
+    112 pdf
+/data/gameemo_raw/.download_complete
+/data/gameemo_raw/Dataset - Emotion Recognition data Based on EEG Signals and Computer Games/Database for Emotion Recognition System Based on EEG Signals and Various Computer Games - GAMEEMO/GAMEEMO/(S05)/Preprocessed EEG Data/.mat format/S05G4AllChannels.mat
+/data/gameemo_raw/Dataset - Emotion Recognition data Based on EEG Signals and Computer Games/Database for Emotion Recognition System Based on EEG Signals and Various Computer Games - GAMEEMO/GAMEEMO/(S05)/Preprocessed EEG Data/.mat format/S05G3AllChannels.mat
+/data/gameemo_raw/Dataset - Emotion Recognition data Based on EEG Signals and Computer Games/Database for Emotion Recognition System Based on EEG Signals and Various Computer Games - GAMEEMO/GAMEEMO/(S05)/Preprocessed EEG Data/.mat format/S05G2AllChannels.mat
+/data/gameemo_raw/Dataset - Emotion Recognition data Based on EEG Signals and Computer Games/Database for Emotion Recognition System Based on EEG Signals and Various Computer Games - GAMEEMO/GAMEEMO/(S05)/Preprocessed EEG Data/.mat format/S05G1AllChannels.mat
+/data/gameemo_raw/Dataset - Emotion Recognition data Based on EEG Signals and Computer Games/Database for Emotion Recognition System Based on EEG Signals and Various Computer Games - GAMEEMO/GAMEEMO/(S05)/Preprocessed EEG Data/.csv format/S05G1AllChannels.csv
+/data/gameemo_raw/Dataset - Emotion Recognition data Based on EEG Signals and Computer Games/Database for Emotion Recognition System Based on EEG Signals and Various Computer Games - GAMEEMO/GAMEEMO/(S05)/Preprocessed EEG Data/.csv format/S05G4AllChannels.csv
+/data/gameemo_raw/Dataset - Emotion Recognition data Based on EEG Signals and Computer Games/Database for Emotion Recognition System Based on EEG Signals and Various Computer Games - GAMEEMO/GAMEEMO/(S05)/Preprocessed EEG Data/.csv format/S05G3AllChannels.csv
+/data/gameemo_raw/Dataset - Emotion Recognition data Based on EEG Signals and Computer Games/Database for Emotion Recognition System Based on EEG Signals and Various Computer Games - GAMEEMO/GAMEEMO/(S05)/Preprocessed EEG Data/.csv format/S05G2AllChannels.csv
+/data/gameemo_raw/Dataset - Emotion Recognition data Based on EEG Signals and Computer Games/Database for Emotion Recognition System Based on EEG Signals and Various Computer Games - GAMEEMO/GAMEEMO/(S05)/Raw EEG Data/.mat format/S05G1AllRawChannels.mat
+/data/gameemo_raw/Dataset - Emotion Recognition data Based on EEG Signals and Computer Games/Database for Emotion Recognition System Based on EEG Signals and Various Computer Games - GAMEEMO/GAMEEMO/(S05)/Raw EEG Data/.mat format/S05G3AllRawChannels.mat
+/data/gameemo_raw/Dataset - Emotion Recognition data Based on EEG Signals and Computer Games/Database for Emotion Recognition System Based on EEG Signals and Various Computer Games - GAMEEMO/GAMEEMO/(S05)/Raw EEG Data/.mat format/S05G4AllRawChannels.mat
+/data/gameemo_raw/Dataset - Emotion Recognition data Based on EEG Signals and Computer Games/Database for Emotion Recognition System Based on EEG Signals and Various Computer Games - GAMEEMO/GAMEEMO/(S05)/Raw EEG Data/.mat format/S05G2AllRawChannels.mat
+/data/gameemo_raw/Dataset - Emotion Recognition data Based on EEG Signals and Computer Games/Database for Emotion Recognition System Based on EEG Signals and Various Computer Games - GAMEEMO/GAMEEMO/(S05)/Raw EEG Data/.csv format/S05G2AllRawChannels.csv
+/data/gameemo_raw/Dataset - Emotion Recognition data Based on EEG Signals and Computer Games/Database for Emotion Recognition System Based on EEG Signals and Various Computer Games - GAMEEMO/GAMEEMO/(S05)/Raw EEG Data/.csv format/S05G3AllRawChannels.csv
+/data/gameemo_raw/Dataset - Emotion Recognition data Based on EEG Signals and Computer Games/Database for Emotion Recognition System Based on EEG Signals and Various Computer Games - GAMEEMO/GAMEEMO/(S05)/Raw EEG Data/.csv format/S05G4AllRawChannels.csv
+/data/gameemo_raw/Dataset - Emotion Recognition data Based on EEG Signals and Computer Games/Database for Emotion Recognition System Based on EEG Signals and Various Computer Games - GAMEEMO/GAMEEMO/(S05)/Raw EEG Data/.csv format/S05G1AllRawChannels.csv
+/data/gameemo_raw/Dataset - Emotion Recognition data Based on EEG Signals and Computer Games/Database for Emotion Recognition System Based on EEG Signals and Various Computer Games - GAMEEMO/GAMEEMO/(S05)/SAM Ratings/G2.pdf
+/data/gameemo_raw/Dataset - Emotion Recognition data Based on EEG Signals and Computer Games/Database for Emotion Recognition System Based on EEG Signals and Various Computer Games - GAMEEMO/GAMEEMO/(S05)/SAM Ratings/G4.pdf
+/data/gameemo_raw/Dataset - Emotion Recognition data Based on EEG Signals and Computer Games/Database for Emotion Recognition System Based on EEG Signals and Various Computer Games - GAMEEMO/GAMEEMO/(S05)/SAM Ratings/G3.pdf
+/data/gameemo_raw/Dataset - Emotion Recognition data Based on EEG Signals and Computer Games/Database for Emotion Recognition System Based on EEG Signals and Various Computer Games - GAMEEMO/GAMEEMO/(S05)/SAM Ratings/G1.pdf
+/data/gameemo_raw/Dataset - Emotion Recognition data Based on EEG Signals and Computer Games/Database for Emotion Recognition System Based on EEG Signals and Various Computer Games - GAMEEMO/GAMEEMO/(S10)/Preprocessed EEG Data/.mat format/S10G4AllChannels.mat
+/data/gameemo_raw/Dataset - Emotion Recognition data Based on EEG Signals and Computer Games/Database for Emotion Recognition System Based on EEG Signals and Various Computer Games - GAMEEMO/GAMEEMO/(S10)/Preprocessed EEG Data/.mat format/S10G3AllChannels.mat
+/data/gameemo_raw/Dataset - Emotion Recognition data Based on EEG Signals and Computer Games/Database for Emotion Recognition System Based on EEG Signals and Various Computer Games - GAMEEMO/GAMEEMO/(S10)/Preprocessed EEG Data/.mat format/S10G2AllChannels.mat
+/data/gameemo_raw/Dataset - Emotion Recognition data Based on EEG Signals and Computer Games/Database for Emotion Recognition System Based on EEG Signals and Various Computer Games - GAMEEMO/GAMEEMO/(S10)/Preprocessed EEG Data/.mat format/S10G1AllChannels.mat
+/data/gameemo_raw/Dataset - Emotion Recognition data Based on EEG Signals and Computer Games/Database for Emotion Recognition System Based on EEG Signals and Various Computer Games - GAMEEMO/GAMEEMO/(S10)/Preprocessed EEG Data/.csv format/S10G1AllChannels.csv
+/data/gameemo_raw/Dataset - Emotion Recognition data Based on EEG Signals and Computer Games/Database for Emotion Recognition System Based on EEG Signals and Various Computer Games - GAMEEMO/GAMEEMO/(S10)/Preprocessed EEG Data/.csv format/S10G2AllChannels.csv
+/data/gameemo_raw/Dataset - Emotion Recognition data Based on EEG Signals and Computer Games/Database for Emotion Recognition System Based on EEG Signals and Various Computer Games - GAMEEMO/GAMEEMO/(S10)/Preprocessed EEG Data/.csv format/S10G4AllChannels.csv
+/data/gameemo_raw/Dataset - Emotion Recognition data Based on EEG Signals and Computer Games/Database for Emotion Recognition System Based on EEG Signals and Various Computer Games - GAMEEMO/GAMEEMO/(S10)/Preprocessed EEG Data/.csv format/S10G3AllChannels.csv
+/data/gameemo_raw/Dataset - Emotion Recognition data Based on EEG Signals and Computer Games/Database for Emotion Recognition System Based on EEG Signals and Various Computer Games - GAMEEMO/GAMEEMO/(S10)/Raw EEG Data/.mat format/S10G4AllRawChannels.mat
+/data/gameemo_raw/Dataset - Emotion Recognition data Based on EEG Signals and Computer Games/Database for Emotion Recognition System Based on EEG Signals and Various Computer Games - GAMEEMO/GAMEEMO/(S10)/Raw EEG Data/.mat format/S10G2AllRawChannels.mat
+/data/gameemo_raw/Dataset - Emotion Recognition data Based on EEG Signals and Computer Games/Database for Emotion Recognition System Based on EEG Signals and Various Computer Games - GAMEEMO/GAMEEMO/(S10)/Raw EEG Data/.mat format/S10G1AllRawChannels.mat
+/data/gameemo_raw/Dataset - Emotion Recognition data Based on EEG Signals and Computer Games/Database for Emotion Recognition System Based on EEG Signals and Various Computer Games - GAMEEMO/GAMEEMO/(S10)/Raw EEG Data/.mat format/S10G3AllRawChannels.mat
+/data/gameemo_raw/Dataset - Emotion Recognition data Based on EEG Signals and Computer Games/Database for Emotion Recognition System Based on EEG Signals and Various Computer Games - GAMEEMO/GAMEEMO/(S10)/Raw EEG Data/.csv format/S10G4AllRawChannels.csv
+/data/gameemo_raw/Dataset - Emotion Recognition data Based on EEG Signals and Computer Games/Database for Emotion Recognition System Based on EEG Signals and Various Computer Games - GAMEEMO/GAMEEMO/(S10)/Raw EEG Data/.csv format/S10G3AllRawChannels.csv
+/data/gameemo_raw/Dataset - Emotion Recognition data Based on EEG Signals and Computer Games/Database for Emotion Recognition System Based on EEG Signals and Various Computer Games - GAMEEMO/GAMEEMO/(S10)/Raw EEG Data/.csv format/S10G2AllRawChannels.csv
+/data/gameemo_raw/Dataset - Emotion Recognition data Based on EEG Signals and Computer Games/Database for Emotion Recognition System Based on EEG Signals and Various Computer Games - GAMEEMO/GAMEEMO/(S10)/Raw EEG Data/.csv format/S10G1AllRawChannels.csv
+/data/gameemo_raw/Dataset - Emotion Recognition data Based on EEG Signals and Computer Games/Database for Emotion Recognition System Based on EEG Signals and Various Computer Games - GAMEEMO/GAMEEMO/(S10)/SAM Ratings/G2.pdf
+/data/gameemo_raw/Dataset - Emotion Recognition data Based on EEG Signals and Computer Games/Database for Emotion Recognition System Based on EEG Signals and Various Computer Games - GAMEEMO/GAMEEMO/(S10)/SAM Ratings/G4.pdf
+/data/gameemo_raw/Dataset - Emotion Recognition data Based on EEG Signals and Computer Games/Database for Emotion Recognition System Based on EEG Signals and Various Computer Games - GAMEEMO/GAMEEMO/(S10)/SAM Ratings/G3.pdf
+112 recordings, subjects [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28]
+  /data/gameemo_raw/S01G1AllChannels.csv: 38252 samples (298.8 s) x 14 channels
+GAMEEMO (preprocessed): 112 recordings, 28 subjects, 16576 windows x 70 features
+Traceback (most recent call last):
+  File "/app/main.py", line 500, in <module>
+    main()
+  File "/app/main.py", line 492, in main
+    d = load_data(args)
+        ^^^^^^^^^^^^^^^
+  File "/app/main.py", line 229, in load_data
+    return extract_gameemo(args.data_dir, args.gameemo_variant, args.window, args.step)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/main.py", line 144, in extract_gameemo
+    return {"X": np.vstack(X), "y": np.array(y), "subj": np.array(subj), "sess": np.ones(len(y), int),
+                 ^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/numpy/core/shape_base.py", line 289, in vstack
+    return _nx.concatenate(arrs, 0, dtype=dtype, casting=casting)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: all the input array dimensions except for the concatenation axis must match exactly, but along dimension 1, the array at index 0 has size 70 and the array at index 100 has size 5

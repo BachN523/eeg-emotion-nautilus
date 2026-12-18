@@ -1,0 +1,142 @@
+[02:20:23] === Nautilus run started (commit 0678c564)
+[02:20:23] STOPPED: no kaggle.json: Kaggle > Settings > API > Create New Token, then upload it to your JupyterHub home
+[02:21:47] === Nautilus run started (commit 9835206b)
+[02:21:48] STOPPED: no kaggle.json: Kaggle > Settings > API > Create New Token, then upload it to your JupyterHub home
+[02:23:08] === Nautilus run started (commit 9835206b)
+[02:23:08] STOPPED: no kaggle.json: Kaggle > Settings > API > Create New Token, then upload it to your JupyterHub home
+[02:23:27] === Nautilus run started (commit 9835206b)
+[02:23:27] STOPPED: no kaggle.json: Kaggle > Settings > API > Create New Token, then upload it to your JupyterHub home
+[02:23:42] === Nautilus run started (commit 9835206b)
+[02:23:42] STOPPED: no kaggle.json: Kaggle > Settings > API > Create New Token, then upload it to your JupyterHub home
+[02:25:01] === Nautilus run started (commit 8ccb0124)
+[02:25:01] using Kaggle access token ~/.kaggle/access_token
+[02:25:06] Kaggle secret ready
+To https://gitlab.nrp-nautilus.io/bxnwx2/eeg-emotion-nautilus.git
+   b0f1d32..8ccb012  main -> main
+[02:25:09] waiting for the GitLab CI pipeline that builds gitlab-registry.nrp-nautilus.io/bxnwx2/eeg-emotion-nautilus:8ccb0124
+[02:25:10] pipeline: pending
+[02:25:31] pipeline: running
+[02:25:52] pipeline: running
+[02:26:13] pipeline: running
+[02:26:34] pipeline: success
+job.batch/job-bxnwx2-prep created
+[02:26:37] job-bxnwx2-prep: 0/1 pods succeeded, 0 failed attempts
+[02:27:08] job-bxnwx2-prep: 0/1 pods succeeded, 1 failed attempts
+[02:27:39] job-bxnwx2-prep: 0/1 pods succeeded, 2 failed attempts
+Found 2 pods, using pod/job-bxnwx2-prep-fnqnq
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv
+
+[notice] A new release of pip is available: 24.0 -> 26.3.1
+[notice] To update, run: pip install --upgrade pip
+Traceback (most recent call last):
+  File "/usr/local/bin/kaggle", line 5, in <module>
+    from kaggle.cli import main
+  File "/usr/local/lib/python3.11/site-packages/kaggle/__init__.py", line 3, in <module>
+    from kaggle.api.kaggle_api_extended import KaggleApi
+  File "/usr/local/lib/python3.11/site-packages/kaggle/api/kaggle_api_extended.py", line 266, in <module>
+    from ..models.upload_file import UploadFile
+  File "/usr/local/lib/python3.11/site-packages/kaggle/models/upload_file.py", line 22, in <module>
+    import six
+ModuleNotFoundError: No module named 'six'
+[02:27:40] STOPPED: prep Job failed: send evidence/logs/prep.log to Claude
+[02:30:02] === Nautilus run started (commit 8d6e1a8a)
+[02:30:02] using Kaggle access token ~/.kaggle/access_token
+[02:30:02] Kaggle secret ready
+To https://gitlab.nrp-nautilus.io/bxnwx2/eeg-emotion-nautilus.git
+   8ccb012..8d6e1a8  main -> main
+[02:30:06] waiting for the GitLab CI pipeline that builds gitlab-registry.nrp-nautilus.io/bxnwx2/eeg-emotion-nautilus:8d6e1a8a
+[02:30:06] pipeline: pending
+[02:30:27] pipeline: running
+[02:30:48] pipeline: running
+[02:31:09] pipeline: running
+[02:31:30] pipeline: success
+job.batch/job-bxnwx2-prep created
+[02:31:32] job-bxnwx2-prep: 0/1 pods succeeded, 0 failed attempts
+[02:32:04] job-bxnwx2-prep: 0/1 pods succeeded, 0 failed attempts
+[02:32:35] job-bxnwx2-prep: 0/1 pods succeeded, 0 failed attempts
+[02:33:06] job-bxnwx2-prep: 0/1 pods succeeded, 1 failed attempts
+[02:33:37] job-bxnwx2-prep: 0/1 pods succeeded, 2 failed attempts
+/data/gameemo_raw/Dataset - Emotion Recognition data Based on EEG Signals and Computer Games/Database for Emotion Recognition System Based on EEG Signals and Various Computer Games - GAMEEMO/GAMEEMO/(S05)/Raw EEG Data/.csv format/S05G1AllRawChannels.csv
+/data/gameemo_raw/Dataset - Emotion Recognition data Based on EEG Signals and Computer Games/Database for Emotion Recognition System Based on EEG Signals and Various Computer Games - GAMEEMO/GAMEEMO/(S05)/SAM Ratings/G2.pdf
+/data/gameemo_raw/Dataset - Emotion Recognition data Based on EEG Signals and Computer Games/Database for Emotion Recognition System Based on EEG Signals and Various Computer Games - GAMEEMO/GAMEEMO/(S05)/SAM Ratings/G4.pdf
+/data/gameemo_raw/Dataset - Emotion Recognition data Based on EEG Signals and Computer Games/Database for Emotion Recognition System Based on EEG Signals and Various Computer Games - GAMEEMO/GAMEEMO/(S05)/SAM Ratings/G3.pdf
+/data/gameemo_raw/Dataset - Emotion Recognition data Based on EEG Signals and Computer Games/Database for Emotion Recognition System Based on EEG Signals and Various Computer Games - GAMEEMO/GAMEEMO/(S05)/SAM Ratings/G1.pdf
+/data/gameemo_raw/Dataset - Emotion Recognition data Based on EEG Signals and Computer Games/Database for Emotion Recognition System Based on EEG Signals and Various Computer Games - GAMEEMO/GAMEEMO/(S10)/Preprocessed EEG Data/.mat format/S10G4AllChannels.mat
+/data/gameemo_raw/Dataset - Emotion Recognition data Based on EEG Signals and Computer Games/Database for Emotion Recognition System Based on EEG Signals and Various Computer Games - GAMEEMO/GAMEEMO/(S10)/Preprocessed EEG Data/.mat format/S10G3AllChannels.mat
+/data/gameemo_raw/Dataset - Emotion Recognition data Based on EEG Signals and Computer Games/Database for Emotion Recognition System Based on EEG Signals and Various Computer Games - GAMEEMO/GAMEEMO/(S10)/Preprocessed EEG Data/.mat format/S10G2AllChannels.mat
+/data/gameemo_raw/Dataset - Emotion Recognition data Based on EEG Signals and Computer Games/Database for Emotion Recognition System Based on EEG Signals and Various Computer Games - GAMEEMO/GAMEEMO/(S10)/Preprocessed EEG Data/.mat format/S10G1AllChannels.mat
+/data/gameemo_raw/Dataset - Emotion Recognition data Based on EEG Signals and Computer Games/Database for Emotion Recognition System Based on EEG Signals and Various Computer Games - GAMEEMO/GAMEEMO/(S10)/Preprocessed EEG Data/.csv format/S10G1AllChannels.csv
+/data/gameemo_raw/Dataset - Emotion Recognition data Based on EEG Signals and Computer Games/Database for Emotion Recognition System Based on EEG Signals and Various Computer Games - GAMEEMO/GAMEEMO/(S10)/Preprocessed EEG Data/.csv format/S10G2AllChannels.csv
+/data/gameemo_raw/Dataset - Emotion Recognition data Based on EEG Signals and Computer Games/Database for Emotion Recognition System Based on EEG Signals and Various Computer Games - GAMEEMO/GAMEEMO/(S10)/Preprocessed EEG Data/.csv format/S10G4AllChannels.csv
+/data/gameemo_raw/Dataset - Emotion Recognition data Based on EEG Signals and Computer Games/Database for Emotion Recognition System Based on EEG Signals and Various Computer Games - GAMEEMO/GAMEEMO/(S10)/Preprocessed EEG Data/.csv format/S10G3AllChannels.csv
+/data/gameemo_raw/Dataset - Emotion Recognition data Based on EEG Signals and Computer Games/Database for Emotion Recognition System Based on EEG Signals and Various Computer Games - GAMEEMO/GAMEEMO/(S10)/Raw EEG Data/.mat format/S10G4AllRawChannels.mat
+/data/gameemo_raw/Dataset - Emotion Recognition data Based on EEG Signals and Computer Games/Database for Emotion Recognition System Based on EEG Signals and Various Computer Games - GAMEEMO/GAMEEMO/(S10)/Raw EEG Data/.mat format/S10G2AllRawChannels.mat
+/data/gameemo_raw/Dataset - Emotion Recognition data Based on EEG Signals and Computer Games/Database for Emotion Recognition System Based on EEG Signals and Various Computer Games - GAMEEMO/GAMEEMO/(S10)/Raw EEG Data/.mat format/S10G1AllRawChannels.mat
+/data/gameemo_raw/Dataset - Emotion Recognition data Based on EEG Signals and Computer Games/Database for Emotion Recognition System Based on EEG Signals and Various Computer Games - GAMEEMO/GAMEEMO/(S10)/Raw EEG Data/.mat format/S10G3AllRawChannels.mat
+/data/gameemo_raw/Dataset - Emotion Recognition data Based on EEG Signals and Computer Games/Database for Emotion Recognition System Based on EEG Signals and Various Computer Games - GAMEEMO/GAMEEMO/(S10)/Raw EEG Data/.csv format/S10G4AllRawChannels.csv
+/data/gameemo_raw/Dataset - Emotion Recognition data Based on EEG Signals and Computer Games/Database for Emotion Recognition System Based on EEG Signals and Various Computer Games - GAMEEMO/GAMEEMO/(S10)/Raw EEG Data/.csv format/S10G3AllRawChannels.csv
+/data/gameemo_raw/Dataset - Emotion Recognition data Based on EEG Signals and Computer Games/Database for Emotion Recognition System Based on EEG Signals and Various Computer Games - GAMEEMO/GAMEEMO/(S10)/Raw EEG Data/.csv format/S10G2AllRawChannels.csv
+/data/gameemo_raw/Dataset - Emotion Recognition data Based on EEG Signals and Computer Games/Database for Emotion Recognition System Based on EEG Signals and Various Computer Games - GAMEEMO/GAMEEMO/(S10)/Raw EEG Data/.csv format/S10G1AllRawChannels.csv
+/data/gameemo_raw/Dataset - Emotion Recognition data Based on EEG Signals and Computer Games/Database for Emotion Recognition System Based on EEG Signals and Various Computer Games - GAMEEMO/GAMEEMO/(S10)/SAM Ratings/G2.pdf
+/data/gameemo_raw/Dataset - Emotion Recognition data Based on EEG Signals and Computer Games/Database for Emotion Recognition System Based on EEG Signals and Various Computer Games - GAMEEMO/GAMEEMO/(S10)/SAM Ratings/G4.pdf
+/data/gameemo_raw/Dataset - Emotion Recognition data Based on EEG Signals and Computer Games/Database for Emotion Recognition System Based on EEG Signals and Various Computer Games - GAMEEMO/GAMEEMO/(S10)/SAM Ratings/G3.pdf
+No GAMEEMO preprocessed files (e.g. S01G1AllChannels.csv) under /data/gameemo_raw
+[02:33:38] STOPPED: prep Job failed: send evidence/logs/prep.log to Claude
+[02:36:08] === Nautilus run started (commit f8cdad90)
+[02:36:08] using Kaggle access token ~/.kaggle/access_token
+[02:36:09] Kaggle secret ready
+To https://gitlab.nrp-nautilus.io/bxnwx2/eeg-emotion-nautilus.git
+   8d6e1a8..f8cdad9  main -> main
+[02:36:13] waiting for the GitLab CI pipeline that builds gitlab-registry.nrp-nautilus.io/bxnwx2/eeg-emotion-nautilus:f8cdad90
+[02:36:13] pipeline: pending
+[02:36:34] pipeline: running
+[02:36:54] pipeline: running
+[02:37:15] pipeline: running
+[02:37:36] pipeline: success
+job.batch/job-bxnwx2-prep created
+[02:37:39] job-bxnwx2-prep: 0/1 pods succeeded, 0 failed attempts
+[02:38:10] job-bxnwx2-prep: 0/1 pods succeeded, 0 failed attempts
+[02:38:41] job-bxnwx2-prep: 0/1 pods succeeded, 1 failed attempts
+[02:39:12] job-bxnwx2-prep: 0/1 pods succeeded, 1 failed attempts
+[02:39:44] job-bxnwx2-prep: 0/1 pods succeeded, 1 failed attempts
+[02:40:15] job-bxnwx2-prep: 0/1 pods succeeded, 2 failed attempts
+/data/gameemo_raw/Dataset - Emotion Recognition data Based on EEG Signals and Computer Games/Database for Emotion Recognition System Based on EEG Signals and Various Computer Games - GAMEEMO/GAMEEMO/(S10)/Raw EEG Data/.csv format/S10G3AllRawChannels.csv
+/data/gameemo_raw/Dataset - Emotion Recognition data Based on EEG Signals and Computer Games/Database for Emotion Recognition System Based on EEG Signals and Various Computer Games - GAMEEMO/GAMEEMO/(S10)/Raw EEG Data/.csv format/S10G2AllRawChannels.csv
+/data/gameemo_raw/Dataset - Emotion Recognition data Based on EEG Signals and Computer Games/Database for Emotion Recognition System Based on EEG Signals and Various Computer Games - GAMEEMO/GAMEEMO/(S10)/Raw EEG Data/.csv format/S10G1AllRawChannels.csv
+/data/gameemo_raw/Dataset - Emotion Recognition data Based on EEG Signals and Computer Games/Database for Emotion Recognition System Based on EEG Signals and Various Computer Games - GAMEEMO/GAMEEMO/(S10)/SAM Ratings/G2.pdf
+/data/gameemo_raw/Dataset - Emotion Recognition data Based on EEG Signals and Computer Games/Database for Emotion Recognition System Based on EEG Signals and Various Computer Games - GAMEEMO/GAMEEMO/(S10)/SAM Ratings/G4.pdf
+/data/gameemo_raw/Dataset - Emotion Recognition data Based on EEG Signals and Computer Games/Database for Emotion Recognition System Based on EEG Signals and Various Computer Games - GAMEEMO/GAMEEMO/(S10)/SAM Ratings/G3.pdf
+112 recordings, subjects [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28]
+  /data/gameemo_raw/S01G1AllChannels.csv: 38252 samples (298.8 s) x 14 channels
+GAMEEMO (preprocessed): 112 recordings, 28 subjects, 16576 windows x 70 features
+Traceback (most recent call last):
+  File "/app/main.py", line 500, in <module>
+    main()
+  File "/app/main.py", line 492, in main
+    d = load_data(args)
+        ^^^^^^^^^^^^^^^
+  File "/app/main.py", line 229, in load_data
+    return extract_gameemo(args.data_dir, args.gameemo_variant, args.window, args.step)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/main.py", line 144, in extract_gameemo
+    return {"X": np.vstack(X), "y": np.array(y), "subj": np.array(subj), "sess": np.ones(len(y), int),
+                 ^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/site-packages/numpy/core/shape_base.py", line 289, in vstack
+    return _nx.concatenate(arrs, 0, dtype=dtype, casting=casting)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: all the input array dimensions except for the concatenation axis must match exactly, but along dimension 1, the array at index 0 has size 70 and the array at index 100 has size 5
+[02:40:15] STOPPED: prep Job failed: send evidence/logs/prep.log to Claude
+[02:43:14] === Nautilus run started (commit 04222fb7)
+[02:43:14] using Kaggle access token ~/.kaggle/access_token
+[02:43:15] STOPPED: could not create the Kaggle secret
+[02:48:13] === Nautilus run started (commit e10b6f40)
+[02:48:13] using Kaggle access token ~/.kaggle/access_token
+[02:48:14] cluster refused the request (attempt 1/40); retrying in 60 s
+[02:49:15] cluster refused the request (attempt 2/40); retrying in 60 s
+[02:50:16] cluster refused the request (attempt 3/40); retrying in 60 s
+[02:51:17] cluster refused the request (attempt 4/40); retrying in 60 s
+[02:52:18] cluster refused the request (attempt 5/40); retrying in 60 s
+[02:53:19] cluster refused the request (attempt 6/40); retrying in 60 s
+[02:54:20] cluster refused the request (attempt 7/40); retrying in 60 s
+[02:55:26] cluster refused the request (attempt 8/40); retrying in 60 s
+[02:56:27] cluster refused the request (attempt 9/40); retrying in 60 s

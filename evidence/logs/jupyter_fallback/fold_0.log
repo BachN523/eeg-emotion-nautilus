@@ -1,0 +1,16 @@
+pod index 0 on jupyter-bxnwx2-missouri-edu---76486ace, features /home/jovyan/project1/gameemo_de.npz, results /tmp/gameemo/results
+[loso fold 0] held-out subject 1 | gameemo_eeg_logreg | window acc 0.517, macro-F1 0.525, trial acc 0.750 | 1.28s -> /tmp/gameemo/results/loso/gameemo_eeg_logreg/fold_00.json
+[within_block fold 0] subject 1: first 70% of each recording trains, rest tests | gameemo_eeg_logreg | window acc 0.779, macro-F1 0.776, trial acc 1.000 | 0.13s -> /tmp/gameemo/results/within_block/gameemo_eeg_logreg/fold_00.json
+[random_window fold 0] random windows, fold 1/5 | gameemo_eeg_logreg | window acc 0.595, macro-F1 0.594, trial acc 0.833 | 1.27s -> /tmp/gameemo/results/random_window/gameemo_eeg_logreg/fold_00.json
+[pooled fold 0] all subjects pooled, 20% of recordings held out | gameemo_eeg_logreg | window acc 0.275, macro-F1 0.279, trial acc 0.227 | 0.74s -> /tmp/gameemo/results/pooled/gameemo_eeg_logreg/fold_00.json
+[loso fold 0] held-out subject 1 | gameemo_eeg_svm | window acc 0.326, macro-F1 0.258, trial acc 0.250 | 7.91s -> /tmp/gameemo/results/loso/gameemo_eeg_svm/fold_00.json
+[within_block fold 0] subject 1: first 70% of each recording trains, rest tests | gameemo_eeg_svm | window acc 0.849, macro-F1 0.850, trial acc 1.000 | 0.12s -> /tmp/gameemo/results/within_block/gameemo_eeg_svm/fold_00.json
+[random_window fold 0] random windows, fold 1/5 | gameemo_eeg_svm | window acc 0.895, macro-F1 0.895, trial acc 1.000 | 7.92s -> /tmp/gameemo/results/random_window/gameemo_eeg_svm/fold_00.json
+[pooled fold 0] all subjects pooled, 20% of recordings held out | gameemo_eeg_svm | window acc 0.123, macro-F1 0.135, trial acc 0.045 | 7.86s -> /tmp/gameemo/results/pooled/gameemo_eeg_svm/fold_00.json
+[loso fold 0] held-out subject 1 | gameemo_eeg_mlp | window acc 0.645, macro-F1 0.639, trial acc 1.000 | 7.67s -> /tmp/gameemo/results/loso/gameemo_eeg_mlp/fold_00.json
+[within_block fold 0] subject 1: first 70% of each recording trains, rest tests | gameemo_eeg_mlp | window acc 0.843, macro-F1 0.845, trial acc 1.000 | 0.32s -> /tmp/gameemo/results/within_block/gameemo_eeg_mlp/fold_00.json
+[random_window fold 0] random windows, fold 1/5 | gameemo_eeg_mlp | window acc 0.949, macro-F1 0.949, trial acc 1.000 | 6.15s -> /tmp/gameemo/results/random_window/gameemo_eeg_mlp/fold_00.json
+[pooled fold 0] all subjects pooled, 20% of recordings held out | gameemo_eeg_mlp | window acc 0.318, macro-F1 0.327, trial acc 0.364 | 5.79s -> /tmp/gameemo/results/pooled/gameemo_eeg_mlp/fold_00.json
+[loso fold 0] held-out subject 1 | gameemo_eeg_svm_snorm | window acc 0.850, macro-F1 0.849, trial acc 1.000 | 9.39s -> /tmp/gameemo/results/loso/gameemo_eeg_svm_snorm/fold_00.json
+[loso fold 0] held-out subject 1 | gameemo_eeg_mlp_snorm | window acc 0.838, macro-F1 0.837, trial acc 1.000 | 7.49s -> /tmp/gameemo/results/loso/gameemo_eeg_mlp_snorm/fold_00.json
+pod index 0 done

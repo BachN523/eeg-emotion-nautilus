@@ -1,0 +1,52 @@
+{
+  "dataset": "gameemo",
+  "protocol": "within_block",
+  "fold": 7,
+  "split": "subject 8: first 70% of each recording trains, rest tests",
+  "run": "gameemo_eeg_mlp",
+  "model": "mlp",
+  "subject_norm": false,
+  "test_subject": 8,
+  "n_train_windows": 416,
+  "n_test_windows": 172,
+  "n_features": 70,
+  "seed": 42,
+  "runtime_seconds": 0.31,
+  "host": "jupyter-bxnwx2-missouri-edu---76486ace",
+  "window_accuracy": 0.8197674418604651,
+  "macro_f1": 0.8168783422459893,
+  "trial_accuracy": 1.0,
+  "per_class_recall": {
+    "boring": 1.0,
+    "calm": 0.813953488372093,
+    "horror": 0.5116279069767442,
+    "funny": 0.9534883720930233
+  },
+  "confusion_matrix": [
+    [
+      43,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      35,
+      3,
+      5
+    ],
+    [
+      0,
+      0,
+      22,
+      21
+    ],
+    [
+      0,
+      2,
+      0,
+      41
+    ]
+  ],
+  "n_test_trials": 4
+}

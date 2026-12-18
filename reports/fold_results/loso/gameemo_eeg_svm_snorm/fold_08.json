@@ -1,0 +1,52 @@
+{
+  "dataset": "gameemo",
+  "protocol": "loso",
+  "fold": 8,
+  "split": "held-out subject 9",
+  "run": "gameemo_eeg_svm_snorm",
+  "model": "svm",
+  "subject_norm": true,
+  "test_subject": 9,
+  "n_train_windows": 15392,
+  "n_test_windows": 592,
+  "n_features": 70,
+  "seed": 42,
+  "runtime_seconds": 8.86,
+  "host": "jupyter-bxnwx2-missouri-edu---76486ace",
+  "window_accuracy": 0.7179054054054054,
+  "macro_f1": 0.7170506978582474,
+  "trial_accuracy": 1.0,
+  "per_class_recall": {
+    "boring": 0.6554054054054054,
+    "calm": 0.7837837837837838,
+    "horror": 0.777027027027027,
+    "funny": 0.6554054054054054
+  },
+  "confusion_matrix": [
+    [
+      97,
+      16,
+      6,
+      29
+    ],
+    [
+      13,
+      116,
+      16,
+      3
+    ],
+    [
+      12,
+      12,
+      115,
+      9
+    ],
+    [
+      5,
+      11,
+      35,
+      97
+    ]
+  ],
+  "n_test_trials": 4
+}

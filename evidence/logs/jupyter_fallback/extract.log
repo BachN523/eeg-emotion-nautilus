@@ -1,0 +1,7 @@
+warning: skipping /tmp/gameemo/raw/Dataset - Emotion Recognition data Based on EEG Signals and Computer Games/Database for Emotion Recognition System Based on EEG Signals and Various Computer Games - GAMEEMO/GAMEEMO/(S26)/Preprocessed EEG Data/.mat format/S26G1AllChannels.mat: shape (38252, 1), expected (samples, 14)
+warning: skipping /tmp/gameemo/raw/Dataset - Emotion Recognition data Based on EEG Signals and Computer Games/Database for Emotion Recognition System Based on EEG Signals and Various Computer Games - GAMEEMO/GAMEEMO/(S26)/Preprocessed EEG Data/.mat format/S26G2AllChannels.mat: shape (38252, 1), expected (samples, 14)
+warning: skipping /tmp/gameemo/raw/Dataset - Emotion Recognition data Based on EEG Signals and Computer Games/Database for Emotion Recognition System Based on EEG Signals and Various Computer Games - GAMEEMO/GAMEEMO/(S26)/Preprocessed EEG Data/.mat format/S26G3AllChannels.mat: shape (38252, 1), expected (samples, 14)
+warning: skipping /tmp/gameemo/raw/Dataset - Emotion Recognition data Based on EEG Signals and Computer Games/Database for Emotion Recognition System Based on EEG Signals and Various Computer Games - GAMEEMO/GAMEEMO/(S26)/Preprocessed EEG Data/.mat format/S26G4AllChannels.mat: shape (38252, 1), expected (samples, 14)
+GAMEEMO (preprocessed): 108 recordings used, 27 subjects, 15984 windows x 70 features
+warning: 4 recordings had no usable 14-channel copy and were skipped: ['S26G1', 'S26G2', 'S26G3', 'S26G4']
+wrote /home/jovyan/project1/gameemo_de.npz (15984 windows x 70 features)
