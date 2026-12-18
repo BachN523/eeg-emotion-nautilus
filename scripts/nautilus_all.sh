@@ -105,7 +105,17 @@ sleep 90
 k get pods -l job-name=job-bxnwx2-gameemo -o wide > evidence/logs/pods_running.txt 2>&1
 log "pods after 90 s:"; tee -a "$LOG" < evidence/logs/pods_running.txt
 WANT=$(awk '/^  completions:/{print $2; exit}' k8s/gameemo-job.yaml)
+# Sample actual CPU/memory use of the pods every 30 s (compare with the 1 CPU / 2 GiB request).
+( while :; do
+    { echo "== $(date '+%H:%M:%S')"; k top pods -l job-name=job-bxnwx2-gameemo --no-headers 2>&1; } >> evidence/logs/top_pods.txt
+    sleep 30
+  done ) &
+TOP_PID=$!
 job_done job-bxnwx2-gameemo "$WANT" 120; ok=$?
+kill "$TOP_PID" 2>/dev/null
+k get job job-bxnwx2-gameemo -o jsonpath='start={.status.startTime} completion={.status.completionTime} succeeded={.status.succeeded}{"\n"}' \
+  > evidence/logs/job_times.txt 2>&1
+log "job timing: $(cat evidence/logs/job_times.txt)"
 k get pods -l job-name=job-bxnwx2-gameemo -o wide > evidence/logs/pods_final.txt 2>&1
 k describe job job-bxnwx2-gameemo > evidence/logs/job_describe.txt 2>&1
 mkdir -p evidence/logs/pods

@@ -187,6 +187,21 @@ def tables(runs, out_dir):
         fh.write("\n".join(csv) + "\n")
 
 
+def runtime_summary(runs, out_dir):
+    """Compute cost per run from the runtime and host (pod name) each fold JSON records."""
+    rows = ["protocol,model,subject_norm,folds,mean_runtime_s,total_cpu_s,distinct_hosts"]
+    total, hosts = 0.0, set()
+    for (p, m, sn), rs in sorted(runs.items()):
+        t = [r["runtime_seconds"] for r in rs]
+        total += sum(t)
+        hosts |= {r["host"] for r in rs}
+        rows.append(f"{p},{m},{sn},{len(rs)},{np.mean(t):.1f},{sum(t):.1f},{len({r['host'] for r in rs})}")
+    with open(os.path.join(out_dir, "runtime_summary.csv"), "w") as fh:
+        fh.write("\n".join(rows) + "\n")
+    print(f"total single-CPU compute: {total / 60:.1f} min over {sum(len(r) for r in runs.values())} fits "
+          f"on {len(hosts)} distinct hosts/pods")
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--results-dir", default="results")
@@ -200,6 +215,7 @@ def main():
     best = per_subject(runs, args.out_dir, len(class_names))
     confusion(runs, args.out_dir, best or "svm", class_names)
     tables(runs, args.out_dir)
+    runtime_summary(runs, args.out_dir)
     print(f"wrote figures and tables to {args.out_dir} (per-subject/confusion model: {best})")
 
 
