@@ -41,17 +41,24 @@ create_job() {  # manifest: replace any old copy, pin the image to this commit
 log "=== Nautilus run started (commit $(git rev-parse --short=8 HEAD))"
 
 # --- 0. Kaggle key -> Kubernetes Secret (never committed, never in the image)
-KJ=""
-for f in "$HOME/.kaggle/kaggle.json" "$HOME/kaggle.json"; do
-  [ -f "$f" ] && KJ=$f && break
-done
-# Browsers rename repeat downloads ("kaggle (1).json"); look anywhere in the home folder.
-[ -n "$KJ" ] || KJ=$(find "$HOME" -maxdepth 4 -iname 'kaggle*.json' -not -path '*/.ipynb_checkpoints/*' 2>/dev/null | head -1)
-[ -n "$KJ" ] || die "no kaggle.json: Kaggle > Settings > API > Create New Token, then upload it to your JupyterHub home"
-grep -q '"key"' "$KJ" || die "$KJ is not a Kaggle API key file (expected {\"username\": ..., \"key\": ...})"
-log "using Kaggle key file $KJ"
-k create secret generic bxnwx2-kaggle --from-file=kaggle.json="$KJ" --dry-run=client -o yaml | k apply -f - >/dev/null \
-  || die "could not create the Kaggle secret"
+# Either a new-style access token (~/.kaggle/access_token, "KGAT_...") or a legacy kaggle.json.
+if [ -s "$HOME/.kaggle/access_token" ]; then
+  SECRET_ARG="--from-file=access_token=$HOME/.kaggle/access_token"
+  log "using Kaggle access token ~/.kaggle/access_token"
+else
+  KJ=""
+  for f in "$HOME/.kaggle/kaggle.json" "$HOME/kaggle.json"; do
+    [ -f "$f" ] && KJ=$f && break
+  done
+  # Browsers rename repeat downloads ("kaggle (1).json"); look anywhere in the home folder.
+  [ -n "$KJ" ] || KJ=$(find "$HOME" -maxdepth 4 -iname 'kaggle*.json' -not -path '*/.ipynb_checkpoints/*' 2>/dev/null | head -1)
+  [ -n "$KJ" ] || die "no Kaggle credentials: put an access token in ~/.kaggle/access_token or upload kaggle.json"
+  grep -q '"key"' "$KJ" || die "$KJ is not a Kaggle API key file (expected {\"username\": ..., \"key\": ...})"
+  SECRET_ARG="--from-file=kaggle.json=$KJ"
+  log "using Kaggle key file $KJ"
+fi
+k delete secret bxnwx2-kaggle --ignore-not-found >/dev/null
+k create secret generic bxnwx2-kaggle "$SECRET_ARG" >/dev/null || die "could not create the Kaggle secret"
 log "Kaggle secret ready"
 
 # --- 1. Push and wait for the CI image of this commit

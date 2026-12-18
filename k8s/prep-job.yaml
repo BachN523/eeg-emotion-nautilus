@@ -1,7 +1,7 @@
 # Step 1 on the cluster: download GAMEEMO from Kaggle straight onto the PVC (the JupyterHub home
 # is too small) and extract the differential-entropy features to /data/gameemo_de.npz.
 # Needs the Kaggle API key as a Secret (scripts/nautilus_all.sh creates it):
-#   kubectl -n gp-engine-mizzou-dsa-cloud create secret generic bxnwx2-kaggle --from-file=kaggle.json=$HOME/kaggle.json
+#   kubectl -n gp-engine-mizzou-dsa-cloud create secret generic bxnwx2-kaggle --from-file=access_token=$HOME/.kaggle/access_token   (or kaggle.json=$HOME/kaggle.json)
 #   kubectl -n gp-engine-mizzou-dsa-cloud create -f k8s/prep-job.yaml
 #   kubectl -n gp-engine-mizzou-dsa-cloud logs -f job/job-bxnwx2-prep
 apiVersion: batch/v1
@@ -26,8 +26,10 @@ spec:
           set -e
           RAW=/data/gameemo_raw
           if [ ! -f $RAW/.download_complete ]; then
-            mkdir -p ~/.kaggle && cp /secrets/kaggle/kaggle.json ~/.kaggle/ && chmod 600 ~/.kaggle/kaggle.json
-            pip install -q kaggle
+            # the Secret holds either access_token (new "KGAT_" tokens) or kaggle.json (legacy key)
+            mkdir -p ~/.kaggle && cp /secrets/kaggle/* ~/.kaggle/ && chmod 600 ~/.kaggle/*
+            if [ -f ~/.kaggle/access_token ]; then export KAGGLE_API_TOKEN="$(cat ~/.kaggle/access_token)"; fi
+            pip install -q --upgrade kaggle          # recent versions understand access tokens
             rm -rf $RAW && mkdir -p $RAW
             kaggle datasets download -d wajahat1064/emotion-recognition-using-eeg-and-computer-games -p $RAW --unzip
             touch $RAW/.download_complete
