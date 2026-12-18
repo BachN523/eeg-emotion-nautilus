@@ -29,7 +29,9 @@ spec:
             # the Secret holds either access_token (new "KGAT_" tokens) or kaggle.json (legacy key)
             mkdir -p ~/.kaggle && cp /secrets/kaggle/* ~/.kaggle/ && chmod 600 ~/.kaggle/*
             if [ -f ~/.kaggle/access_token ]; then export KAGGLE_API_TOKEN="$(cat ~/.kaggle/access_token)"; fi
-            pip install -q --upgrade kaggle          # recent versions understand access tokens
+            # recent kaggle versions understand access tokens; six is imported but not declared
+            pip install -q --root-user-action=ignore --upgrade kaggle six
+            kaggle --version
             rm -rf $RAW && mkdir -p $RAW
             kaggle datasets download -d wajahat1064/emotion-recognition-using-eeg-and-computer-games -p $RAW --unzip
             touch $RAW/.download_complete
