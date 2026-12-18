@@ -100,12 +100,13 @@ def find_gameemo_files(data_dir, variant):
             # look for "raw" only below data_dir, so a folder like /data/gameemo_raw does not count
             if ("raw" in os.path.relpath(path, data_dir).lower()) != (variant == "raw"):
                 continue
-            key = (int(m.group(1)), int(m.group(2)))
-            if key not in files or (ext.lower() == ".csv" and files[key].lower().endswith(".mat")):
-                files[key] = path
+            files.setdefault((int(m.group(1)), int(m.group(2))), []).append(path)
     if not files:
         sys.exit(f"No GAMEEMO {variant} files (e.g. S01G1AllChannels.csv) under {data_dir}")
-    return files
+    # Several copies per recording (CSV + .mat, sometimes loose duplicates): try CSVs inside the
+    # dataset's own folders first, then everything else.
+    order = lambda p: (not p.lower().endswith(".csv"), "eeg data" not in p.lower(), p)
+    return {k: sorted(v, key=order) for k, v in files.items()}
 
 
 def read_gameemo_csv(path):
@@ -115,21 +116,38 @@ def read_gameemo_csv(path):
         a = max(arrays, key=lambda a: a.size).astype(float)
         return np.nan_to_num(a.T if a.shape[0] < a.shape[1] else a)
     import pandas as pd  # only needed for extraction
-    df = pd.read_csv(path)
-    cols = {c.strip().upper(): c for c in df.columns}
-    if all(ch in cols for ch in GAMEEMO_CHANNELS):
-        df = df[[cols[ch] for ch in GAMEEMO_CHANNELS]]
-    else:  # unexpected header: keep the numeric, non-index columns
-        df = df[[c for c in df.columns if not str(c).startswith("Unnamed")]].select_dtypes("number")
-        print(f"warning: {os.path.basename(path)} lacks the standard channel names; using {len(df.columns)} numeric columns")
+    for kwargs in ({}, {"sep": None, "engine": "python"}):  # second try sniffs the delimiter
+        df = pd.read_csv(path, **kwargs)
+        cols = {str(c).strip().upper(): c for c in df.columns}
+        if all(ch in cols for ch in GAMEEMO_CHANNELS):
+            return np.nan_to_num(df[[cols[ch] for ch in GAMEEMO_CHANNELS]].to_numpy(dtype=float))
+    # unexpected header: keep the numeric, non-index columns (the caller checks the channel count)
+    df = df[[c for c in df.columns if not str(c).startswith("Unnamed")]].select_dtypes("number")
     return np.nan_to_num(df.to_numpy(dtype=float))
+
+
+def read_recording(candidates, min_samples):
+    """First copy of a recording that has all 14 channels and enough samples, else None."""
+    for path in candidates:
+        try:
+            sig = read_gameemo_csv(path)
+        except Exception as exc:  # unreadable copy: try the next one
+            print(f"warning: cannot read {path}: {exc}")
+            continue
+        if sig.ndim == 2 and sig.shape[1] == len(GAMEEMO_CHANNELS) and sig.shape[0] >= min_samples:
+            return sig, path
+        print(f"warning: skipping {path}: shape {sig.shape}, expected (samples, 14)")
+    return None, None
 
 
 def extract_gameemo(data_dir, variant="preprocessed", win_s=4.0, step_s=2.0):
     files = find_gameemo_files(data_dir, variant)
-    X, y, subj, trial, widx = [], [], [], [], []
-    for (s, g), path in sorted(files.items()):
-        sig = read_gameemo_csv(path)
+    X, y, subj, trial, widx, skipped = [], [], [], [], [], []
+    for (s, g), candidates in sorted(files.items()):
+        sig, _ = read_recording(candidates, int(win_s * GAMEEMO_FS))
+        if sig is None:
+            skipped.append(f"S{s:02d}G{g}")
+            continue
         feats = differential_entropy(sig, GAMEEMO_FS, win_s, step_s)
         n = len(feats)
         X.append(feats)
@@ -137,9 +155,11 @@ def extract_gameemo(data_dir, variant="preprocessed", win_s=4.0, step_s=2.0):
         subj += [s] * n
         trial += [g] * n
         widx += list(range(n))
-    subjects = sorted({s for s, _ in files})
-    print(f"GAMEEMO ({variant}): {len(files)} recordings, {len(subjects)} subjects, "
+    subjects = sorted(set(subj))
+    print(f"GAMEEMO ({variant}): {len(X)} recordings used, {len(subjects)} subjects, "
           f"{sum(len(x) for x in X)} windows x {X[0].shape[1]} features")
+    if skipped:
+        print(f"warning: {len(skipped)} recordings had no usable 14-channel copy and were skipped: {skipped}")
     n_overlap = int(np.ceil(win_s / step_s)) - 1  # neighbouring windows that share samples
     return {"X": np.vstack(X), "y": np.array(y), "subj": np.array(subj), "sess": np.ones(len(y), int),
             "trial": np.array(trial), "widx": np.array(widx), "class_names": np.array(GAMEEMO_CLASSES),
@@ -388,9 +408,10 @@ def inspect(args):
         files = find_gameemo_files(args.data_dir, args.gameemo_variant)
         subjects = sorted({s for s, _ in files})
         print(f"{len(files)} recordings, subjects {subjects}")
-        path = files[min(files)]
-        sig = read_gameemo_csv(path)
-        print(f"  {path}: {sig.shape[0]} samples ({sig.shape[0] / GAMEEMO_FS:.1f} s) x {sig.shape[1]} channels")
+        for key in sorted(files):
+            sig, path = read_recording(files[key], 1)
+            if sig is not None and key == min(files):
+                print(f"  {path}: {sig.shape[0]} samples ({sig.shape[0] / GAMEEMO_FS:.1f} s) x {sig.shape[1]} channels")
         return
     for folder in ("eeg_feature_smooth", "eye_feature_smooth"):
         for session in (1, 2, 3):
