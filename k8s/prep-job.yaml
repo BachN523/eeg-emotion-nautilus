@@ -62,3 +62,4 @@ spec:
       - name: kaggle
         secret:
           secretName: bxnwx2-kaggle
+          optional: true        # only needed for the first download

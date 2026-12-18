@@ -31,11 +31,21 @@ job_done() {  # name, expected completions, timeout (min). Polls until success/f
     sleep 30
   done
 }
+retry() {  # the API server can refuse writes for a while (e.g. "etcdserver: database space exceeded")
+  local i
+  for i in $(seq 1 40); do
+    "$@" && return 0
+    log "cluster refused the request (attempt $i/40); retrying in 60 s"
+    sleep 60
+  done
+  return 1
+}
+create_pinned() { sed "s#$REG:latest#$IMAGE#" "$1" | k create -f - | tee -a "$LOG"; return "${PIPESTATUS[1]}"; }
 create_job() {  # manifest: replace any old copy, pin the image to this commit
   local name
   name=$(awk '/^  name:/{print $2; exit}' "$1")
   k delete job "$name" --ignore-not-found --wait=true >/dev/null
-  sed "s#$REG:latest#$IMAGE#" "$1" | k create -f - | tee -a "$LOG"
+  retry create_pinned "$1" || die "could not create $name"
 }
 
 log "=== Nautilus run started (commit $(git rev-parse --short=8 HEAD))"
@@ -57,8 +67,11 @@ else
   SECRET_ARG="--from-file=kaggle.json=$KJ"
   log "using Kaggle key file $KJ"
 fi
-k delete secret bxnwx2-kaggle --ignore-not-found >/dev/null
-k create secret generic bxnwx2-kaggle "$SECRET_ARG" >/dev/null || die "could not create the Kaggle secret"
+make_secret() {
+  k create secret generic bxnwx2-kaggle "$SECRET_ARG" --dry-run=client -o yaml | k apply -f - >/dev/null
+}
+# Only the first download needs the key (the dataset then stays on the PVC), so a failure here is not fatal.
+retry make_secret || log "WARNING: could not store the Kaggle secret; fine if GAMEEMO is already on the PVC"
 log "Kaggle secret ready"
 
 # --- 1. Push and wait for the CI image of this commit
@@ -102,7 +115,7 @@ done
 
 # --- 4. Aggregate + figures in a helper pod, copy everything back
 k delete pod pod-bxnwx2-pvc-shell --ignore-not-found --wait=true >/dev/null
-sed "s#$REG:latest#$IMAGE#" k8s/pvc-shell-pod.yaml | k create -f - >/dev/null
+retry create_pinned k8s/pvc-shell-pod.yaml >/dev/null || die "could not create the helper pod"
 k wait --for=condition=Ready pod/pod-bxnwx2-pvc-shell --timeout=600s >/dev/null || die "helper pod did not start"
 k exec pod-bxnwx2-pvc-shell -- python main.py --aggregate --results-dir /data/results 2>&1 | tee evidence/logs/aggregate.txt | tee -a "$LOG"
 k exec pod-bxnwx2-pvc-shell -- python scripts/make_figures.py --results-dir /data/results --out-dir /data/reports 2>&1 | tee -a "$LOG"
