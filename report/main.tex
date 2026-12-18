@@ -178,7 +178,7 @@ Nautilus resource policies \citep{nrp2026}, with no GPUs requested even when sch
 Polling \texttt{kubectl top} every 30\,s showed 0.93--1.00~CPU utilization per pod, but peak memory
 usage was only 71--174\,MiB—roughly $10\times$ below the request, meaning 512\,MiB would suffice.
 The 234 model fits consumed 20.9 CPU-minutes total. Wall-clock time was 8.1 minutes: 25 pods
-finished in ~2.5 minutes, while two pods on one node spent ~6 minutes pulling the container image.
+finished in about 2.5 minutes, while two pods on one node spent about 6 minutes pulling the container image.
 Resource overhead was minimized by downloading the dataset once to the PVC, reusing cached CI image
 layers, setting \texttt{ttlSecondsAfterFinished} to 24 hours, and using CPU-only pods.
 
@@ -245,7 +245,7 @@ gap appears to stem from per-subject feature offsets and scaling rather than ent
 class patterns. Figure~\ref{fig:subjects} shows per-subject LOSO accuracy, which spans 33.6\% (S12)
 to 88.7\% (S03), with 26 of 27 subjects above 50\% and 16 subjects having all four recordings
 classified correctly. For six subjects (S02, S08, S10, S16, S24, S28), the cross-subject model
-outperforms the subject's own within-block model (which trains on only ~420 windows).
+outperforms the subject's own within-block model (which trains on only about 420 windows).
 Figure~\ref{fig:confusion} compares confusion matrices. Random windows yield 94--96\% recall across
 all classes. Under LOSO, recall is highest for boring (81\%) and funny (78\%) and lowest for calm
 and horror (69\% each). Misclassifications occur more often within the same arousal level than

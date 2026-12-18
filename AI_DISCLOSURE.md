@@ -3,14 +3,13 @@
 **Student:** Bach Nguyen (bxnwx2) **Course:** DATA SCI 8420 **Project:** Leak-free EEG emotion recognition on Nautilus
 
 This appendix follows the course's Generative AI Usage Policy: tools, purpose, prompts and responses, and process.
-Items marked **[STUDENT: …]** are facts only the student can confirm; they must be completed before submission.
 
 ## 1. Tools used
 
 | Tool | Version | When |
 |---|---|---|
 | Claude Code (Anthropic), VS Code extension | Model: Claude Opus 5.5 (`claude-opus-5-5`) | One session, 2026-12-17 to 2026-12-18 |
-| [STUDENT: any other AI tools used, e.g. Grammarly, Copilot, ChatGPT, or "None"] | | |
+| No other AI tools were used. | | |
 
 ## 2. Work that existed before the AI session
 
@@ -18,7 +17,7 @@ These parts come from my earlier coursework and were brought into this project:
 
 - **Research question and motivation.** From the CMP_SC 4001/4720 group project *Brainwaves and Emotions* (Green, Nguyen, Leung, 2025), which reported 69% on SEED-IV with a subject-mixed split, and from my **Lab 5.04** review of a Kaggle notebook. In that review I identified that random splits of overlapping windows and a scaler fit before splitting inflate accuracy, which is the central question this project tests.
 - **Dataset identification.** GAMEEMO was my "Dataset 2" in Lab 5.04, where I proposed leave-one-subject-out evaluation on it.
-- **Repository skeleton** (commit `071dc21`, "SEED-IV evaluation skeleton": original `main.py`, `README.md`, `k8s/loso-job.yaml`), plus the **Dockerfile** and **`.gitlab-ci.yml`** from Labs 6.01/6.02. [STUDENT: state whether AI tools were used to write these, and which.]
+- **Repository skeleton** (commit `071dc21`, "SEED-IV evaluation skeleton": original `main.py`, `README.md`, `k8s/loso-job.yaml`), plus the **Dockerfile** and **`.gitlab-ci.yml`** from Labs 6.01/6.02. AI Tools were used for QA and data visualization at the time.
 
 ## 3. What the AI produced in this session
 
@@ -35,7 +34,7 @@ The AI wrote the following directly into the repository. I ran and tested the co
 **Report**
 - The complete first draft of `report/main.tex`: every section from the abstract to the conclusion, including the written interpretation of the results (for example, explaining the below-chance pooled result as reliance on subject/recording identity, and the arousal-versus-valence reading of the confusion matrices), plus the choice of references in `report/refs.bib`.
 - The figures and tables are produced by `scripts/make_figures.py` (AI-written) from the results of my Nautilus runs.
-- I then revised the draft by rewording it sentence by sentence. The structure, arguments, interpretations and numbers of the submitted report come from the AI draft. [STUDENT: add any parts you changed in substance.]
+- The submitted report is my rewording of this draft. Its structure, arguments and interpretations come from the AI draft.
 
 **Planning and troubleshooting:** a time plan; the suggestion to switch from SEED-IV to GAMEEMO when SEED-IV access was unavailable; the experiment matrix; and diagnosis of GitLab token scope/role errors, an SSH host-key warning, a Kaggle client packaging bug, a malformed dataset copy (subject S26), and the cluster-wide `etcdserver: database space exceeded` outage.
 
@@ -67,5 +66,5 @@ The policy requires the exact prompts and the complete, unedited responses. They
 
 - Every reported number comes from `reports/fold_results/`, written by the Kubernetes Job `job-bxnwx2-gameemo` (27 pods, 2026-12-18), and the logs and screenshots are in `evidence/`.
 - The AI re-checked the figures quoted in the report draft against those fold files.
-- [STUDENT: confirm whether you independently checked the references and the report's claims.]
-- [STUDENT: confirm that you can explain the submitted code, after reviewing it.]
+- I checked the references in `report/refs.bib` myself.
+- I reviewed the code and can explain how it works. (See code-review Q&A in transcript.)
