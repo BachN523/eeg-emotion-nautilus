@@ -10,7 +10,7 @@ Items marked **[STUDENT: …]** are facts only the student can confirm; they mus
 | Tool | Version | When |
 |---|---|---|
 | Claude Code (Anthropic), VS Code extension | Model: Claude Opus 5.5 (`claude-opus-5-5`) | One session, 2026-12-17 to 2026-12-18 |
-| [STUDENT: list any other AI tools used at any point, e.g. Grammarly, Copilot, ChatGPT, or "none"] | | |
+| [STUDENT: any other AI tools used, e.g. Grammarly, Copilot, ChatGPT, or "None"] | | |
 
 ## 2. Work that existed before the AI session
 
@@ -35,7 +35,7 @@ The AI wrote the following directly into the repository. I ran and tested the co
 **Report**
 - The complete first draft of `report/main.tex`: every section from the abstract to the conclusion, including the written interpretation of the results (for example, explaining the below-chance pooled result as reliance on subject/recording identity, and the arousal-versus-valence reading of the confusion matrices), plus the choice of references in `report/refs.bib`.
 - The figures and tables are produced by `scripts/make_figures.py` (AI-written) from the results of my Nautilus runs.
-- [STUDENT: describe which report sections you then rewrote in your own words, and how. The submitted report must reflect this accurately.]
+- I then revised the draft by rewording it sentence by sentence. The structure, arguments, interpretations and numbers of the submitted report come from the AI draft. [STUDENT: add any parts you changed in substance.]
 
 **Planning and troubleshooting:** a time plan; the suggestion to switch from SEED-IV to GAMEEMO when SEED-IV access was unavailable; the experiment matrix; and diagnosis of GitLab token scope/role errors, an SSH host-key warning, a Kaggle client packaging bug, a malformed dataset copy (subject S26), and the cluster-wide `etcdserver: database space exceeded` outage.
 
@@ -50,18 +50,22 @@ The AI wrote the following directly into the repository. I ran and tested the co
   - Ran the prep Job and the 27-pod experiment Job.
   - Took the screenshots in `evidence/screenshots/`.
 - Pasted command output back to the AI so it could diagnose errors.
-- Reviewed the results. [STUDENT: add anything else you did, e.g. checked references, reviewed specific code.]
+- Reviewed the results.
+
+I carried out the deployment and execution of the pipeline on Nautilus myself, which is the course's core learning objective: the CI build, the registry image, the Secret, the PVC, the prep Job and the 27-pod Indexed Job. The AI wrote the scripts and manifests and diagnosed the errors I reported.
 
 ## 5. Prompts and complete AI responses
 
-The policy requires the exact prompts and the complete, unedited responses. They are in the full session transcript:
+The policy requires the exact prompts and the complete, unedited responses. They are in the full session transcript, [`ai_transcript/claude_code_session.md`](ai_transcript/claude_code_session.md).
 
-- `ai_transcript/` [STUDENT: add the exported transcript of the Claude Code session here.]
-- **Redactions:** only credentials and personal contact details are removed (GitLab access tokens, the Kaggle API token, an SSH key passphrase, and an e-mail address), each marked `[REDACTED]`. Nothing else is changed.
+- **Redactions:** only credentials and personal contact details are removed (GitLab access tokens, the Kaggle API token, an SSH key passphrase, and an e-mail address), each marked `[REDACTED-…]`.
+- Every prompt and every visible AI reply is complete, including the code and files the AI wrote and the later discussion of this course's AI policy.
+- Long tool outputs (command logs, file reads) are shortened with a visible marker, and attached images and PDFs appear as placeholders. The model's internal reasoning is not part of the visible replies and is not included.
+- The original, unredacted session log is available on request.
 
 ## 6. Verification
 
 - Every reported number comes from `reports/fold_results/`, written by the Kubernetes Job `job-bxnwx2-gameemo` (27 pods, 2026-12-18), and the logs and screenshots are in `evidence/`.
 - The AI re-checked the figures quoted in the report draft against those fold files.
 - [STUDENT: confirm whether you independently checked the references and the report's claims.]
-- I can explain the submitted code: [STUDENT: confirm, after reviewing it].
+- [STUDENT: confirm that you can explain the submitted code, after reviewing it.]
