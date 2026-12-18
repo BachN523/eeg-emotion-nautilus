@@ -75,7 +75,7 @@ retry make_secret || log "WARNING: could not store the Kaggle secret; fine if GA
 log "Kaggle secret ready"
 
 # --- 1. Push and wait for the CI image of this commit
-git push nautilus main 2>&1 | tee -a "$LOG" || die "git push failed (token needs write_repository)"
+git push nautilus main 2>&1 | tee -a "$LOG" || die "git push failed: a 500 error means GitLab is down (retry later); 403 means the token lacks write_repository"
 SHA=$(git rev-parse HEAD)
 IMAGE=$REG:${SHA:0:8}
 log "waiting for the GitLab CI pipeline that builds $IMAGE"
