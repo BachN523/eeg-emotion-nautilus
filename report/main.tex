@@ -42,15 +42,17 @@
 EEG emotion-recognition papers and notebooks often report accuracies above 95\%, but many of them
 shuffle overlapping signal windows before splitting, so near-copies of each test window are also in
 the training set. We measure how much of that accuracy survives stricter evaluation. Using GAMEEMO
-\citep{alakus2020gameemo} (28 subjects, 14-channel consumer EEG, four game-induced emotional states),
-we extract differential-entropy features and evaluate three classifiers under four protocols of
-increasing strictness: random windows, pooled held-out recordings, a within-subject time-block split,
-and leave-one-subject-out (LOSO). Each subject's experiments run as one pod of a 28-pod Kubernetes
-Indexed Job on the National Research Platform (Nautilus), using a container image built by GitLab CI.
-Random-window splitting gives \TODO{X}\% accuracy, while the same models reach only \TODO{Y}\% on
-unseen subjects (chance 25\%). \TODO{one sentence on within-block and subject z-scoring}. The
-results suggest that headline numbers on this dataset mostly measure recording identity rather than
-emotion.
+\citep{alakus2020gameemo} (27 usable subjects, 14-channel consumer EEG, four game-induced emotional
+states), we extract differential-entropy features and evaluate three classifiers under four splits:
+random windows, held-out recordings with subjects pooled, a within-subject time-block split, and
+leave-one-subject-out (LOSO). The pipeline runs on the National Research Platform (Nautilus): GitLab CI
+builds the container image, a Kubernetes Job downloads the data onto a persistent volume, and the
+folds run in parallel. With random windows, a PCA+MLP reaches 95.0\% window accuracy. On unseen
+subjects the same model reaches 74.9\% (chance 25\%), and logistic regression and an RBF SVM fall to
+about 46\%. Holding out whole recordings while keeping each subject's other recordings in training
+drops accuracy \emph{below} chance (12--32\%). This shows the classifiers lean heavily on subject and
+recording identity. Per-subject feature normalization raises LOSO accuracy to 82--84\%. Headline
+numbers on this dataset therefore depend more on the split than on the model.
 \end{abstract}
 
 % ---------------------------------------------------------------- 1
@@ -70,14 +72,14 @@ project answers it with three contributions:
 \begin{enumerate}\itemsep0pt
   \item A side-by-side comparison of four evaluation protocols on GAMEEMO. Every protocol uses the same
         features and models, so the differences in accuracy come only from the split.
-  \item An evaluation pipeline that runs on the cloud: one fold per pod in a Kubernetes Indexed Job, an
-        image built reproducibly by GitLab CI with Kaniko, and data and results kept on a persistent
-        volume.
+  \item A cloud pipeline on Nautilus: an image built reproducibly by GitLab CI with Kaniko, a Kubernetes
+        Job that loads the data onto a persistent volume, and one fold per worker, designed as a
+        Kubernetes Indexed Job.
   \item A public, documented repository (\repo) that anyone can re-run from the setup guides.
 \end{enumerate}
 
 The original plan used SEED-IV, which also records eye movements. The licence request was not
-approved in time, so the experiments use GAMEEMO, which has more subjects (28 vs.\ 15) and a
+approved in time, so the experiments use GAMEEMO, which has more subjects (27 usable vs.\ 15) and a
 consumer-grade headset. The SEED-IV loader is still in the code for future work
 (Section~\ref{sec:conclusion}).
 
@@ -109,12 +111,15 @@ common, simple adaptation that we include as a separate setting.
 \subsection{Data and features}
 GAMEEMO provides, for each of 28 subjects and 4 games, a preprocessed 14-channel recording sampled at
 128\,Hz for about 5 minutes (38{,}252 samples). Labels are the game (boring, calm, horror, funny),
-which gives four balanced classes. Each channel is band-pass filtered (4th-order zero-phase
+which gives four balanced classes. In the Kaggle copy we used, subject S26 has no usable preprocessed
+data: the CSV files are missing and the \texttt{.mat} files contain a single channel. The loader
+checks every recording for 14 channels and logs what it skips, so S26 is excluded, leaving 27
+subjects and 108 recordings. Each channel is band-pass filtered (4th-order zero-phase
 Butterworth) into delta (1--4\,Hz), theta (4--8), alpha (8--14), beta (14--31) and gamma (31--50)
 bands. The filtered signals are cut into 4\,s windows every 2\,s, so neighboring windows overlap by
 50\%. For a band-limited Gaussian signal, DE is $\tfrac{1}{2}\log(2\pi e\sigma^2)$, computed from
-each window's variance $\sigma^2$. This gives \TODO{16{,}xxx} windows $\times$ 70 features (14
-channels $\times$ 5 bands).
+each window's variance $\sigma^2$. This gives 15{,}984 windows $\times$ 70 features (14 channels
+$\times$ 5 bands).
 
 \subsection{Models}
 All models are scikit-learn pipelines \citep{pedregosa2011sklearn}. A \texttt{StandardScaler} is
@@ -144,8 +149,8 @@ Protocol & Train & Test & Folds \\
 \midrule
 Random windows & 80\% of all windows, shuffled & remaining 20\% & 5 \\
 Pooled recordings & 80\% of recordings, all subjects & remaining recordings & 1 \\
-Within-subject block & first 70\% of each recording & last 30\%, same subject & 28 \\
-Leave-one-subject-out & 27 subjects & held-out subject & 28 \\
+Within-subject block & first 70\% of each recording & last 30\%, same subject & 27 \\
+Leave-one-subject-out & 26 subjects & held-out subject & 27 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -155,37 +160,50 @@ Figure~\ref{fig:arch} summarizes the workflow. Every push to the Nautilus GitLab
 a CI pipeline in which Kaniko builds the \texttt{Dockerfile} (Python 3.11, pinned NumPy, SciPy,
 scikit-learn, pandas and Matplotlib) without a Docker daemon. Kubernetes pods cannot run privileged
 \texttt{docker build}, which is why Kaniko is used. The pipeline pushes the image to the GitLab
-container registry, tagged with the commit SHA and \texttt{latest}. Raw GAMEEMO data is licensed and
-never enters the repository or the public image. Features are extracted once on JupyterHub, and the
-resulting 70-dimensional feature file is copied to a persistent volume claim (PVC) through a
-short-lived helper pod.
+container registry, tagged with the commit SHA and \texttt{latest}. One driver script
+(\texttt{scripts/nautilus\_all.sh}) pins every Kubernetes workload to the image built from the
+current commit. The GAMEEMO license does not allow redistribution, so the data never enters the
+repository or the public image. Instead, a Kubernetes \emph{prep Job} reads the Kaggle API key from
+a Kubernetes Secret, downloads the 2.3\,GB dataset directly onto the project's 50\,GiB persistent
+volume claim (PVC), checks every recording, and writes the feature file to the PVC.
 
-All experiments run as a single Kubernetes Indexed Job \citep{k8sindexedjob} with 28 completions.
-Kubernetes gives each pod an index $i \in [0, 27]$. Pod $i$ runs every experiment that holds out
-subject $i$, plus random-window fold $i$ for $i<5$ and the pooled split on pod~0. Each pod requests
-1~CPU and 2~GiB, which keeps it within Nautilus's resource-usage policy \citep{nrp2026}, and writes one
-JSON file per fold to the PVC. A final step aggregates the JSON files into the tables and figures
-below. \TODO{wall-clock: Job finished in N min vs.\ M CPU-min sequential}.
+The experiments are designed as a single Kubernetes Indexed Job \citep{k8sindexedjob} with one
+completion per subject. Kubernetes gives each pod an index $i$. Pod $i$ runs every experiment that
+holds out subject $i$, plus random-window fold $i$ for $i<5$ and the pooled split on pod~0. Each pod
+requests 1~CPU and 2~GiB, which keeps it within Nautilus's resource-usage policy \citep{nrp2026}, and
+writes one JSON file per fold. When the final run was launched, the cluster's API server was
+refusing all new objects for every user (\texttt{etcdserver: mvcc: database space exceeded}: the
+cluster's shared key-value store had reached its size limit). The driver retried, but to meet the
+deadline the same per-index script (\texttt{scripts/run\_index.sh}) was run for all 27 indices as 8
+parallel worker processes inside the already-running Nautilus JupyterHub pod, which was unaffected
+by the outage. It used the same commit, features and folds. All 27 folds (234 model fits) finished
+in under three minutes. The Job manifest is unchanged in the repository and re-runs as designed once
+the cluster accepts new objects.
 
 \begin{figure}[t]
 \centering\small
 \begin{verbatim}
- git push --> GitLab CI (Kaniko) --> registry image ---------------+
- GAMEEMO --> feature extraction --> gameemo_de.npz --> PVC /data   |
-                                                         |         v
-               Indexed Job: pod 0 ... pod 27  (1 CPU / 2 GiB each, one subject each)
-                                                         |
-                       /data/results/<protocol>/<run>/fold_XX.json --> aggregate, figures
+ git push --> GitLab CI (Kaniko) --> registry image:<commit SHA> ----------+
+ Kaggle key (Secret) --> prep Job: download GAMEEMO --> PVC /data          |
+                         check recordings, extract features --> .npz       v
+       Indexed Job: pod 0 ... pod 26 (1 CPU / 2 GiB, one subject each)  [fallback:
+                                                    |                    8 workers in
+       results/<protocol>/<run>/fold_XX.json <------+                    JupyterHub pod]
+                --> aggregate, figures, LaTeX table --> git push
 \end{verbatim}
-\caption{Pipeline on Nautilus. Code reaches the cluster only as a CI-built image; data only through
-the PVC.}
+\caption{Pipeline on Nautilus. Code reaches the cluster only as a CI-built image, and data only
+through the PVC.}
 \label{fig:arch}
 \end{figure}
 
 % ---------------------------------------------------------------- 4
 \section{Results}
-Table~\ref{tab:results} and Figure~\ref{fig:protocols} give the main result. \TODO{2--3 sentences:
-random-window accuracy, LOSO accuracy, the size of the gap; which model is best under LOSO.}
+Table~\ref{tab:results} and Figure~\ref{fig:protocols} give the main result. With random windows, the
+MLP reaches 95.0\% $\pm$ 0.2 and the SVM 89.0\% $\pm$ 0.4 window accuracy, and both classify every
+recording correctly by majority vote. That is in line with the $>$95\% figures common in public
+notebooks. On subjects the model has never seen (LOSO), the MLP drops to 74.9\% $\pm$ 11.9 (89.8\% at
+recording level). Logistic regression and the SVM fall much further, to 46.6\% and 45.7\%: barely
+half their random-window accuracy, though still above chance.
 
 \begin{table}[t]
 \centering\small
@@ -202,19 +220,26 @@ is chance.}
 \label{fig:protocols}
 \end{figure}
 
-\TODO{Within-block paragraph: does a subject's own model still work on the later part of a
-recording? If it is near chance, random-window accuracy came from overlapping windows; if it stays
-high, the recording itself has a stable signature.}
+The two intermediate splits behave very differently. In the \emph{within-subject time-block} split,
+each subject's own model, tested on the last 30\% of each recording with no shared samples, still
+reaches 80.5--83.5\% for all three models. A subject's four recordings therefore stay separable over
+time. The \emph{pooled} split holds out whole recordings but keeps each subject's other recordings
+in training, and here accuracy collapses to 27.5\% (logistic regression), 31.8\% (MLP) and 12.3\%
+(SVM). The SVM's result is well below chance: it labels only 1 of the 22 held-out recordings
+correctly. This split has only one fold, so its exact values are noisy, but the direction is clear.
 
-Figure~\ref{fig:subjects} breaks LOSO accuracy down by subject. \TODO{spread: best/worst subject,
-how many are above chance.} Figure~\ref{fig:confusion} compares the confusion matrices.
-\TODO{which classes are confused under LOSO, e.g.\ low vs.\ high arousal.}
+Per-subject z-scoring lifts LOSO accuracy to 82.3\% (SVM) and 83.6\% (MLP), with 97--98\% of
+recordings correct. That matches the within-subject results, so most of what separates subjects is
+a per-subject offset and scale in the features rather than a different pattern.
+Figure~\ref{fig:subjects} breaks LOSO accuracy down by subject. \TODO{spread from the figure:
+best/worst subject, how many near chance.} Figure~\ref{fig:confusion} compares the confusion
+matrices. \TODO{which classes LOSO confuses.}
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{per_subject.pdf}
 \caption{Per-subject accuracy for the best LOSO model: the subject's own within-block model vs.\ a
-model trained only on the other 27 subjects. Subjects are sorted by LOSO accuracy.}
+model trained only on the other 26 subjects. Subjects are sorted by LOSO accuracy.}
 \label{fig:subjects}
 \end{figure}
 
@@ -227,10 +252,28 @@ model trained only on the other 27 subjects. Subjects are sorted by LOSO accurac
 
 % ---------------------------------------------------------------- 5
 \section{Discussion}
-\TODO{Interpretation (4--6 sentences): why random windows are inflated (overlapping windows +
-one-block-per-class design means the model can identify the recording instead of the emotion);
-what LOSO says about consumer-headset emotion recognition; effect of subject z-scoring and why it is
-only partly legitimate.}
+\textbf{Why random windows look so good.} In GAMEEMO, every class is a single continuous recording
+per subject. A random window split therefore puts the overlapping neighbors of every test window,
+from the same recording, into the training set. The model only has to recognize \emph{which
+recording} a window came from, and recording identity equals the label. The pooled split shows how
+strongly the models rely on this. Given a new recording from a familiar subject, they predict that
+subject's \emph{other} classes (the ones seen in training), which drives accuracy below chance.
+Under a random split, accuracy measures identity as much as emotion.
+
+\textbf{What survives.} LOSO shows that some pattern does transfer to new people: 74.9\% of windows
+and 89.8\% of recordings with the MLP, against 25\% chance. Two cautions apply. First, the games
+differ in more than emotion (visual pace, startle and laughter that add muscle artifacts, and a
+fixed playing order that is shared across subjects), so a cross-subject signal is not necessarily an
+emotional one \citep{li2021perils}. Second, the linear and RBF models collapse under LOSO but
+recover to over 82\% with per-subject z-scoring. Their failure is mostly about subjects' different
+feature offsets and scales, which a short unlabeled calibration recording could remove in practice.
+Because z-scoring uses the test subject's (unlabeled) data, we report it separately and not as
+fully subject-independent.
+
+\textbf{Recommendation.} Accuracy on GAMEEMO-style data should come from LOSO, or at least from
+splits by subject or recording, and be reported with the per-fold spread. Random-window accuracies
+are not comparable with subject-independent ones, and should not be presented as evidence that a
+consumer headset ``recognizes emotion.''
 
 \textbf{Limitations.} Each emotion is a single block per subject, so emotion is confounded with
 time-on-task and recording order, and no split of GAMEEMO can fully separate them \citep{li2021perils}.
@@ -238,16 +281,26 @@ Labels are the intended emotion of each game rather than self-reports. Hyperpara
 tuned, which may understate the best achievable LOSO accuracy, but this keeps every protocol
 comparable. Only one random seed was used for the random-window folds.
 
-\textbf{Cloud lessons.} Running one subject per pod made the 28-fold LOSO evaluation embarrassingly
-parallel, and the Indexed Job replaced the bash loops our earlier project used on a single VM.
-Building the image in CI meant every pod ran the same commit. Most of the practical friction was in
-authentication (GitLab token scopes and roles) rather than computation.
+\textbf{Cloud lessons.} Organizing the work as one subject per worker made the evaluation
+embarrassingly parallel and replaced the bash loops our earlier project ran on a single VM. Pinning
+every workload to the image tag of the current commit meant the data preparation, the experiments
+and the fallback all ran identical code. The computation itself was small: 234 model fits took
+under three minutes on 8 cores. Here the cloud mattered more for reproducibility, isolation and
+storage (a 2.3\,GB dataset that did not fit in the 5\,GB JupyterHub home) than for raw compute.
+Most of the friction was operational: GitLab token scopes and roles, a Kaggle client with a missing
+dependency, an inconsistent dataset copy, and finally a cluster-wide outage. A shared cluster has
+shared failure modes, so the driver retries refused requests, and the same per-fold script can run
+outside Kubernetes when it has to.
 
 % ---------------------------------------------------------------- 6
 \section{Conclusion}
 \label{sec:conclusion}
-\TODO{2--3 sentences restating the gap and the recommendation: report subject-independent results,
-split by recording or subject, never by overlapping window.} Future work: run the same protocols on
+On GAMEEMO, the same features and models score anywhere from 12\% to 95\% depending only on how the
+data is split. Random-window evaluation yields 95\%, while new subjects get 75\% at best, and only
+with the MLP. Holding out recordings from familiar subjects drops accuracy below chance, which shows
+how much the models rely on identity. Subject-independent evaluation should be the default for EEG
+emotion recognition, and per-subject calibration is the most promising way to close the gap.
+Future work: run the same protocols on
 SEED-IV once access is granted, adding its eye-movement features for EEG+eye fusion (already
 supported by the code); add a temporal model over consecutive windows on a GPU pod; and tune
 hyperparameters with nested, subject-grouped cross-validation.
