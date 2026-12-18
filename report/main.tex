@@ -231,9 +231,16 @@ correctly. This split has only one fold, so its exact values are noisy, but the 
 Per-subject z-scoring lifts LOSO accuracy to 82.3\% (SVM) and 83.6\% (MLP), with 97--98\% of
 recordings correct. That matches the within-subject results, so most of what separates subjects is
 a per-subject offset and scale in the features rather than a different pattern.
-Figure~\ref{fig:subjects} breaks LOSO accuracy down by subject. \TODO{spread from the figure:
-best/worst subject, how many near chance.} Figure~\ref{fig:confusion} compares the confusion
-matrices. \TODO{which classes LOSO confuses.}
+Figure~\ref{fig:subjects} breaks LOSO accuracy down by subject. It ranges from 32.3\% (S12, close to
+chance) to 92.1\% (S04), and 26 of 27 subjects exceed 50\%. For 20 subjects all four recordings
+are classified correctly by majority vote. For six subjects (S02, S04, S08, S10, S11, S16), the model
+trained on 26 other people beats the subject's own within-block model, which has only about 400
+training windows. Figure~\ref{fig:confusion} compares the confusion matrices. Random windows give
+94--96\% recall for every class. Under LOSO, recall is highest for boring (80\%) and funny (82\%)
+and lowest for calm (68\%) and horror (71\%). Errors stay within the same arousal level more often
+than they cross it (horror$\to$funny 15\%, calm$\to$boring 11\%; same-arousal confusions average
+10.8\% per cell against 7.0\% for cross-arousal ones). Valence appears harder to transfer across
+people than arousal.
 
 \begin{figure}[t]
 \centering
