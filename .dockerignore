@@ -3,7 +3,17 @@ __pycache__/
 *.pyc
 *.pyo
 .ipynb_checkpoints/
+# never bake data or credentials into the (public) image
 data/
+gameemo/
 *.csv
 *.npy
+*.npz
 *.mat
+*.zip
+kaggle.json
+.env
+# not needed at runtime
+results/
+report/
+evidence/

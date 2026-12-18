@@ -1,11 +1,31 @@
-# SEED-IV is licensed data: never commit it (raw or derived) to GitHub/GitLab.
+# Datasets are licensed (GAMEEMO: copyright-authors; SEED-IV: BCMI license).
+# Never commit raw data or features derived from it.
 data/
+gameemo/
 *.mat
 *.npz
 *.npy
+*.zip
 
-# Local scratch output (summaries you want to keep go in reports/)
+# Raw per-fold output (curated copies of metrics/figures live in reports/)
 results/
+
+# Credentials
+kaggle.json
+.kaggle/
+*.token
+.env
+
+# LaTeX build output
+*.aux
+*.log
+!evidence/**/*.log
+*.out
+*.synctex.gz
+*.fdb_latexmk
+*.fls
+*.bbl
+*.blg
 
 __pycache__/
 *.pyc

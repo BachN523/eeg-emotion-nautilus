@@ -1,0 +1,34 @@
+# Short-lived helper pod with the PVC mounted at /data, used to copy the feature file in,
+# aggregate results, draw figures and copy results out (kubectl cp). It exits after 3 hours.
+#
+#   kubectl -n gp-engine-mizzou-dsa-cloud create -f k8s/pvc-shell-pod.yaml
+#   kubectl -n gp-engine-mizzou-dsa-cloud cp gameemo_de.npz pod-bxnwx2-pvc-shell:/data/gameemo_de.npz
+#   kubectl -n gp-engine-mizzou-dsa-cloud exec -it pod-bxnwx2-pvc-shell -- /bin/bash
+#   kubectl -n gp-engine-mizzou-dsa-cloud delete pod pod-bxnwx2-pvc-shell
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pod-bxnwx2-pvc-shell
+spec:
+  automountServiceAccountToken: false
+  restartPolicy: Never
+  containers:
+  - name: shell
+    image: gitlab-registry.nrp-nautilus.io/bxnwx2/eeg-emotion-nautilus:latest
+    imagePullPolicy: Always
+    workingDir: /app
+    command: ["sleep", "10800"]
+    resources:
+      requests:
+        cpu: "1"
+        memory: 2Gi
+      limits:
+        cpu: "1"
+        memory: 2Gi
+    volumeMounts:
+    - name: bxnwx2-pv
+      mountPath: /data
+  volumes:
+  - name: bxnwx2-pv
+    persistentVolumeClaim:
+      claimName: bxnwx2-pv

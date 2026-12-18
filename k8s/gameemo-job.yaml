@@ -1,0 +1,55 @@
+# All GAMEEMO experiments as one Indexed Job: one pod per subject (28 pods).
+# Pod i runs scripts/run_index.sh i (LOSO + within-subject block split for subject i,
+# plus random-window fold i for i < 5 and the pooled split for i = 0).
+#
+# Image: built by GitLab CI (.gitlab-ci.yml) from this repo's Dockerfile.
+# Data:  /data/gameemo_de.npz on the PVC (see CLOUDSETUP.md, step 3). Results: /data/results.
+#
+#   kubectl -n gp-engine-mizzou-dsa-cloud create -f k8s/gameemo-job.yaml
+#   kubectl -n gp-engine-mizzou-dsa-cloud get pods -l job-name=job-bxnwx2-gameemo
+#   kubectl -n gp-engine-mizzou-dsa-cloud delete job job-bxnwx2-gameemo   # when done
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: job-bxnwx2-gameemo
+spec:
+  completionMode: Indexed
+  completions: 28
+  parallelism: 28
+  backoffLimit: 6
+  ttlSecondsAfterFinished: 86400   # auto-delete the Job and its pods a day after it finishes
+  template:
+    spec:
+      automountServiceAccountToken: false
+      restartPolicy: Never
+      containers:
+      - name: experiments
+        image: gitlab-registry.nrp-nautilus.io/bxnwx2/eeg-emotion-nautilus:latest
+        imagePullPolicy: Always
+        workingDir: /app
+        command: ["sh", "scripts/run_index.sh"]
+        env:
+        - name: FEATURES
+          value: /data/gameemo_de.npz
+        - name: RESULTS
+          value: /data/results
+        - name: OMP_NUM_THREADS       # keep BLAS to the 1 CPU we request
+          value: "1"
+        - name: OPENBLAS_NUM_THREADS
+          value: "1"
+        # 1 CPU / 2 GB is plenty for ~16k windows x 70 features, and pods this
+        # size stay within NRP's request/usage ratio rules.
+        resources:
+          requests:
+            cpu: "1"
+            memory: 2Gi
+          limits:
+            cpu: "1"
+            memory: 2Gi
+        volumeMounts:
+        - name: bxnwx2-pv
+          mountPath: /data
+      volumes:
+      - name: bxnwx2-pv
+        persistentVolumeClaim:
+          claimName: bxnwx2-pv

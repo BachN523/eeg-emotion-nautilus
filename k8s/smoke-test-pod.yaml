@@ -1,0 +1,32 @@
+# Checks the CI-built image end to end on synthetic data (no PVC, no real data):
+# generates 6 synthetic subjects, extracts DE features and runs one LOSO fold.
+#
+#   kubectl -n gp-engine-mizzou-dsa-cloud create -f k8s/smoke-test-pod.yaml
+#   kubectl -n gp-engine-mizzou-dsa-cloud logs -f pod-bxnwx2-smoke
+#   kubectl -n gp-engine-mizzou-dsa-cloud delete pod pod-bxnwx2-smoke
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pod-bxnwx2-smoke
+spec:
+  automountServiceAccountToken: false
+  restartPolicy: Never
+  containers:
+  - name: smoke
+    image: gitlab-registry.nrp-nautilus.io/bxnwx2/eeg-emotion-nautilus:latest
+    imagePullPolicy: Always
+    workingDir: /app
+    command: ["sh", "-c"]
+    args:
+    - >-
+      python main.py --synthetic /tmp/synth --extract /tmp/synth.npz &&
+      python main.py --features /tmp/synth.npz --protocol loso --fold 0 --model svm --results-dir /tmp/results &&
+      python main.py --features /tmp/synth.npz --protocol within_block --fold 0 --model logreg --results-dir /tmp/results &&
+      python main.py --aggregate --results-dir /tmp/results
+    resources:
+      requests:
+        cpu: "1"
+        memory: 1Gi
+      limits:
+        cpu: "1"
+        memory: 1Gi

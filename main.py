@@ -1,19 +1,19 @@
 #!/usr/bin/env python3
-"""Leak-free emotion recognition on SEED-IV (EEG + eye movements).
+"""Leak-free EEG emotion recognition (GAMEEMO, with SEED-IV support).
 
 Runs ONE fold of ONE evaluation protocol, so every fold can be its own pod
-in a Kubernetes Indexed Job on Nautilus (see k8s/loso-job.yaml).
+in a Kubernetes Indexed Job on Nautilus (see k8s/).
 
 Examples
 --------
-  # Smoke test on synthetic SEED-IV-shaped data (no dataset needed)
-  python main.py --synthetic /tmp/seed_synth --protocol loso --fold 0
+  # Smoke test on synthetic GAMEEMO-shaped data (no dataset needed)
+  python main.py --synthetic /tmp/gameemo_synth --protocol loso --fold 0
 
-  # Check the layout of the real dataset on the PVC
-  python main.py --data-dir /data/SEED_IV --inspect
+  # Extract differential-entropy features from GAMEEMO once (writes a small .npz)
+  python main.py --dataset gameemo --data-dir ~/project1/gameemo --extract gameemo_de.npz
 
-  # One leave-one-subject-out fold on real data
-  python main.py --data-dir /data/SEED_IV --protocol loso --fold 3 --model mlp
+  # One leave-one-subject-out fold from the cached features
+  python main.py --features /data/gameemo_de.npz --protocol loso --fold 3 --model svm
 
   # Summarize every fold written so far
   python main.py --aggregate --results-dir /data/results
@@ -31,29 +31,107 @@ from collections import Counter, defaultdict
 
 import numpy as np
 from scipy.io import loadmat, savemat
+from scipy.signal import butter, sosfiltfilt
 from sklearn.decomposition import PCA
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import accuracy_score, confusion_matrix, f1_score, recall_score
-from sklearn.model_selection import train_test_split
+from sklearn.model_selection import StratifiedKFold, train_test_split
 from sklearn.neural_network import MLPClassifier
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 from sklearn.svm import SVC
 
-# Trial labels for each SEED-IV session, as published in the dataset ReadMe.
-# 0 = neutral, 1 = sad, 2 = fear, 3 = happy
+PROTOCOLS = ("random_window", "pooled", "within_block", "loso", "within", "loso_clip")
+N_RANDOM_FOLDS = 5          # random_window: 5-fold CV over shuffled windows (the leaky baseline)
+BLOCK_TRAIN_FRAC = 0.7      # within_block: first 70% of every recording trains, the rest tests
+
+# Frequency bands used for differential entropy (same as the SEED datasets).
+BANDS = {"delta": (1, 4), "theta": (4, 8), "alpha": (8, 14), "beta": (14, 31), "gamma": (31, 50)}
+
+# GAMEEMO: 28 subjects, 14-channel Emotiv EPOC+ at 128 Hz, one 5-minute recording per game.
+GAMEEMO_CLASSES = ["boring", "calm", "horror", "funny"]  # games G1..G4
+GAMEEMO_CHANNELS = ["AF3", "AF4", "F3", "F4", "F7", "F8", "FC5", "FC6", "O1", "O2", "P7", "P8", "T7", "T8"]
+GAMEEMO_FS = 128
+
+# SEED-IV trial labels per session, from the dataset ReadMe. 0 = neutral, 1 = sad, 2 = fear, 3 = happy
+SEED_CLASSES = ["neutral", "sad", "fear", "happy"]
 SESSION_LABELS = {
     1: [1, 2, 3, 0, 2, 0, 0, 1, 0, 1, 2, 1, 1, 1, 2, 3, 2, 2, 3, 3, 0, 3, 0, 3],
     2: [2, 1, 3, 0, 0, 2, 0, 2, 3, 3, 2, 3, 2, 0, 1, 1, 2, 1, 0, 3, 0, 1, 3, 1],
     3: [1, 2, 2, 1, 3, 3, 3, 1, 1, 2, 1, 0, 2, 3, 3, 0, 2, 3, 0, 0, 2, 0, 1, 0],
 }
-CLASS_NAMES = ["neutral", "sad", "fear", "happy"]
-N_TRAIN_TRIALS = 16  # standard SEED-IV split: trials 1-16 train, 17-24 test
-PROTOCOLS = ("pooled", "within", "loso", "loso_clip")
+N_TRAIN_TRIALS = 16  # SEED-IV standard split: trials 1-16 train, 17-24 test
 
 
 # ----------------------------------------------------------------------------
-# Data loading
+# GAMEEMO: raw CSV -> differential-entropy features
+# ----------------------------------------------------------------------------
+def differential_entropy(signal, fs, win_s, step_s):
+    """signal (samples, channels) -> DE features (windows, channels * bands).
+
+    Each band is isolated with a zero-phase Butterworth band-pass over the whole recording; for a
+    band-limited Gaussian signal DE = 0.5 * log(2*pi*e*variance), computed per window.
+    """
+    win, step = int(win_s * fs), int(step_s * fs)
+    per_band = []
+    for lo, hi in BANDS.values():
+        sos = butter(4, [lo, min(hi, 0.45 * fs)], btype="bandpass", fs=fs, output="sos")
+        filt = sosfiltfilt(sos, signal, axis=0)
+        windows = np.lib.stride_tricks.sliding_window_view(filt, win, axis=0)[::step]  # (W, ch, win)
+        per_band.append(0.5 * np.log(2 * np.pi * np.e * (windows.var(axis=-1) + 1e-12)))
+    return np.stack(per_band, axis=-1).reshape(per_band[0].shape[0], -1)  # (W, ch*5), channel-major
+
+
+def find_gameemo_files(data_dir, variant):
+    """Map (subject, game) -> CSV path. Preprocessed files are S01G1AllChannels.csv,
+    raw files S01G1AllRawChannels.csv (the folder layout around them does not matter)."""
+    files = {}
+    # os.walk, not glob("**"): glob skips dot-folders, and GAMEEMO keeps its CSVs in ".csv format/".
+    for root, _, names in os.walk(os.path.expanduser(data_dir)):
+        for name in names:
+            m = re.match(r"S(\d+)G(\d)(All)?(Raw)?Channels\.csv$", name, re.I)
+            if m and bool(m.group(4)) == (variant == "raw"):
+                files[(int(m.group(1)), int(m.group(2)))] = os.path.join(root, name)
+    if not files:
+        sys.exit(f"No GAMEEMO {variant} CSVs (S01G1AllChannels.csv ...) under {data_dir}")
+    return files
+
+
+def read_gameemo_csv(path):
+    import pandas as pd  # only needed for extraction
+    df = pd.read_csv(path)
+    cols = {c.strip().upper(): c for c in df.columns}
+    if all(ch in cols for ch in GAMEEMO_CHANNELS):
+        df = df[[cols[ch] for ch in GAMEEMO_CHANNELS]]
+    else:  # unexpected header: keep the numeric, non-index columns
+        df = df[[c for c in df.columns if not str(c).startswith("Unnamed")]].select_dtypes("number")
+        print(f"warning: {os.path.basename(path)} lacks the standard channel names; using {len(df.columns)} numeric columns")
+    return np.nan_to_num(df.to_numpy(dtype=float))
+
+
+def extract_gameemo(data_dir, variant="preprocessed", win_s=4.0, step_s=2.0):
+    files = find_gameemo_files(data_dir, variant)
+    X, y, subj, trial, widx = [], [], [], [], []
+    for (s, g), path in sorted(files.items()):
+        sig = read_gameemo_csv(path)
+        feats = differential_entropy(sig, GAMEEMO_FS, win_s, step_s)
+        n = len(feats)
+        X.append(feats)
+        y += [g - 1] * n
+        subj += [s] * n
+        trial += [g] * n
+        widx += list(range(n))
+    subjects = sorted({s for s, _ in files})
+    print(f"GAMEEMO ({variant}): {len(files)} recordings, {len(subjects)} subjects, "
+          f"{sum(len(x) for x in X)} windows x {X[0].shape[1]} features")
+    n_overlap = int(np.ceil(win_s / step_s)) - 1  # neighbouring windows that share samples
+    return {"X": np.vstack(X), "y": np.array(y), "subj": np.array(subj), "sess": np.ones(len(y), int),
+            "trial": np.array(trial), "widx": np.array(widx), "class_names": np.array(GAMEEMO_CLASSES),
+            "dataset": np.array("gameemo"), "overlap": np.array(n_overlap)}
+
+
+# ----------------------------------------------------------------------------
+# SEED-IV: precomputed .mat features (kept for when dataset access is granted)
 # ----------------------------------------------------------------------------
 def subject_id(path):
     """SEED-IV files are named <subject>_<date>.mat, e.g. 1_20160518.mat."""
@@ -82,7 +160,7 @@ def orient_eye(arr, n_windows):
 
 def load_seed_iv(data_dir, modality="eeg", feature="de_LDS", eye_prefix="eye_"):
     """Load SEED-IV feature files into window-level arrays with subject/session/trial ids."""
-    X, y, subj, sess, trial = [], [], [], [], []
+    X, y, subj, sess, trial, widx = [], [], [], [], [], []
     mismatched = 0
     for session in (1, 2, 3):
         eeg_files = sorted(glob.glob(os.path.join(data_dir, "eeg_feature_smooth", str(session), "*.mat")))
@@ -119,44 +197,77 @@ def load_seed_iv(data_dir, modality="eeg", feature="de_LDS", eye_prefix="eye_"):
                 subj += [s] * n
                 sess += [session] * n
                 trial += [t] * n
+                widx += list(range(n))
     if mismatched:
         print(f"warning: {mismatched} trials had different EEG/eye window counts; truncated to the shorter")
-    return {"X": np.vstack(X), "y": np.array(y), "subj": np.array(subj),
-            "sess": np.array(sess), "trial": np.array(trial)}
+    return {"X": np.vstack(X), "y": np.array(y), "subj": np.array(subj), "sess": np.array(sess),
+            "trial": np.array(trial), "widx": np.array(widx), "class_names": np.array(SEED_CLASSES),
+            "dataset": np.array("seed_iv"), "overlap": np.array(0)}  # SEED-IV windows do not overlap
+
+
+def load_data(args):
+    if args.features:
+        with np.load(args.features) as z:
+            return {k: z[k] for k in z.files}
+    if args.dataset == "gameemo":
+        return extract_gameemo(args.data_dir, args.gameemo_variant, args.window, args.step)
+    return load_seed_iv(args.data_dir, args.modality, args.feature, args.eye_prefix)
 
 
 # ----------------------------------------------------------------------------
 # Evaluation protocols
 # ----------------------------------------------------------------------------
 def n_folds(protocol, n_subjects):
-    return {"pooled": 1, "within": 3 * n_subjects, "loso": n_subjects, "loso_clip": n_subjects}[protocol]
+    return {"random_window": N_RANDOM_FOLDS, "pooled": 1, "within_block": n_subjects, "loso": n_subjects,
+            "within": 3 * n_subjects, "loso_clip": n_subjects}[protocol]
 
 
 def make_split(d, protocol, fold, seed):
-    """Boolean train/test masks over windows. Whole trials always stay on one side."""
+    """Boolean train/test masks over windows, plus a description and the held-out subject (if any)."""
     subjects = np.unique(d["subj"])
+    if protocol in ("within", "loso_clip") and str(d["dataset"]) != "seed_iv":
+        sys.exit(f"--protocol {protocol} needs SEED-IV's 24 film clips per session")
     if not 0 <= fold < n_folds(protocol, len(subjects)):
         sys.exit(f"--fold must be in [0, {n_folds(protocol, len(subjects)) - 1}] for {protocol}")
+    tid = d["subj"] * 1000 + d["sess"] * 100 + d["trial"]
+
+    if protocol == "random_window":
+        # The common (leaky) practice: shuffle individual windows. Overlapping neighbours of every
+        # test window, from the same recording, end up in training.
+        skf = StratifiedKFold(n_splits=N_RANDOM_FOLDS, shuffle=True, random_state=seed)
+        _, test_idx = list(skf.split(d["X"], d["y"]))[fold]
+        test = np.zeros(len(d["y"]), bool)
+        test[test_idx] = True
+        return ~test, test, f"random windows, fold {fold + 1}/{N_RANDOM_FOLDS}", None
     if protocol == "pooled":
-        # Same procedure as the original CMP_SC 4001/4720 notebook: stratified 80/20 split of whole
-        # trials with every subject pooled, so each person appears in train AND test.
-        tid = d["subj"] * 1000 + d["sess"] * 100 + d["trial"]
+        # Whole recordings held out, but every subject can appear in train AND test.
         trials, first = np.unique(tid, return_index=True)
         _, test_trials = train_test_split(trials, test_size=0.2, stratify=d["y"][first], random_state=seed)
         test = np.isin(tid, test_trials)
-        return ~test, test, "all subjects pooled, 20% of trials held out"
+        return ~test, test, "all subjects pooled, 20% of recordings held out", None
+    s = int(subjects[fold % len(subjects)] if protocol != "within" else subjects[fold // 3])
+    if protocol == "within_block":
+        # One subject; each recording is cut in time: first 70% trains, last 30% tests. Windows that
+        # overlap the cut are dropped so no sample appears on both sides.
+        train, test = np.zeros(len(d["y"]), bool), np.zeros(len(d["y"]), bool)
+        gap = int(d["overlap"])
+        for t in np.unique(tid[d["subj"] == s]):
+            m = tid == t
+            cut = int(round(BLOCK_TRAIN_FRAC * (d["widx"][m].max() + 1)))
+            train |= m & (d["widx"] < cut)
+            test |= m & (d["widx"] >= cut + gap)
+        return train, test, f"subject {s}: first {BLOCK_TRAIN_FRAC:.0%} of each recording trains, rest tests", s
     if protocol == "within":
-        s, se = subjects[fold // 3], fold % 3 + 1
+        se = fold % 3 + 1
         mask = (d["subj"] == s) & (d["sess"] == se)
         return (mask & (d["trial"] <= N_TRAIN_TRIALS), mask & (d["trial"] > N_TRAIN_TRIALS),
-                f"subject {s}, session {se}: trials 1-16 train, 17-24 test")
-    s = subjects[fold]
+                f"subject {s}, session {se}: trials 1-16 train, 17-24 test", s)
     if protocol == "loso":
-        return d["subj"] != s, d["subj"] == s, f"held-out subject {s}"
+        return d["subj"] != s, d["subj"] == s, f"held-out subject {s}", s
     # loso_clip: neither the person nor the film clip is seen in training
     return ((d["subj"] != s) & (d["trial"] <= N_TRAIN_TRIALS),
             (d["subj"] == s) & (d["trial"] > N_TRAIN_TRIALS),
-            f"held-out subject {s} and held-out clips 17-24")
+            f"held-out subject {s} and held-out clips 17-24", s)
 
 
 def subject_zscore(X, subj):
@@ -179,8 +290,8 @@ def build_model(name, seed):
     raise ValueError(name)
 
 
-def evaluate(y_true, y_pred, trial_ids):
-    labels = list(range(len(CLASS_NAMES)))
+def evaluate(y_true, y_pred, trial_ids, class_names):
+    labels = list(range(len(class_names)))
     votes, truth = defaultdict(list), {}
     for g, yt, yp in zip(trial_ids, y_true, y_pred):
         votes[g].append(yp)
@@ -191,7 +302,7 @@ def evaluate(y_true, y_pred, trial_ids):
         "window_accuracy": float(accuracy_score(y_true, y_pred)),
         "macro_f1": float(f1_score(y_true, y_pred, labels=labels, average="macro", zero_division=0)),
         "trial_accuracy": float(np.mean(trial_hits)),
-        "per_class_recall": {c: float(r) for c, r in zip(CLASS_NAMES, recalls)},
+        "per_class_recall": {c: float(r) for c, r in zip(class_names, recalls)},
         "confusion_matrix": confusion_matrix(y_true, y_pred, labels=labels).tolist(),
         "n_test_trials": len(votes),
     }
@@ -202,21 +313,24 @@ def evaluate(y_true, y_pred, trial_ids):
 # ----------------------------------------------------------------------------
 def run_fold(args):
     t0 = time.time()
-    d = load_seed_iv(args.data_dir, args.modality, args.feature, args.eye_prefix)
-    train, test, desc = make_split(d, args.protocol, args.fold, args.seed)
+    d = load_data(args)
+    dataset, class_names = str(d["dataset"]), [str(c) for c in d["class_names"]]
+    train, test, desc, held_out = make_split(d, args.protocol, args.fold, args.seed)
     X = subject_zscore(d["X"], d["subj"]) if args.subject_norm else d["X"]
     model = build_model(args.model, args.seed)
     model.fit(X[train], d["y"][train])
     pred = model.predict(X[test])
     tid = d["subj"] * 1000 + d["sess"] * 100 + d["trial"]
-    metrics = evaluate(d["y"][test], pred, tid[test])
+    metrics = evaluate(d["y"][test], pred, tid[test], class_names)
 
-    run_name = "_".join([args.modality] + ([args.feature] if args.modality != "eye" else []) + [args.model])
-    run_name += "_snorm" if args.subject_norm else ""
+    modality = args.modality if dataset == "seed_iv" else "eeg"
+    parts = [dataset, modality] + ([args.feature] if dataset == "seed_iv" and modality != "eye" else []) + [args.model]
+    run_name = "_".join(parts) + ("_snorm" if args.subject_norm else "")
     out_dir = os.path.join(args.results_dir, args.protocol, run_name)
     os.makedirs(out_dir, exist_ok=True)
     record = {
-        "protocol": args.protocol, "fold": args.fold, "split": desc, "run": run_name,
+        "dataset": dataset, "protocol": args.protocol, "fold": args.fold, "split": desc, "run": run_name,
+        "model": args.model, "subject_norm": args.subject_norm, "test_subject": held_out,
         "n_train_windows": int(train.sum()), "n_test_windows": int(test.sum()),
         "n_features": int(X.shape[1]), "seed": args.seed,
         "runtime_seconds": round(time.time() - t0, 2), "host": socket.gethostname(),
@@ -239,13 +353,13 @@ def aggregate(results_dir):
     if not groups:
         sys.exit(f"No fold results under {results_dir}")
     rows = ["protocol,run,folds,window_acc_mean,window_acc_sd,macro_f1_mean,macro_f1_sd,trial_acc_mean,trial_acc_sd"]
-    print(f"{'protocol':<10} {'run':<28} {'folds':>5}  {'window acc':>13}  {'macro-F1':>13}  {'trial acc':>13}")
+    print(f"{'protocol':<14} {'run':<30} {'folds':>5}  {'window acc':>13}  {'macro-F1':>13}  {'trial acc':>13}")
     for (protocol, run), rs in sorted(groups.items()):
         stats = []
         for key in ("window_accuracy", "macro_f1", "trial_accuracy"):
             v = np.array([r[key] for r in rs])
             stats += [v.mean(), v.std(ddof=1) if len(v) > 1 else 0.0]
-        print(f"{protocol:<10} {run:<28} {len(rs):>5}  " +
+        print(f"{protocol:<14} {run:<30} {len(rs):>5}  " +
               "  ".join(f"{stats[i]:.3f} ± {stats[i + 1]:.3f}" for i in (0, 2, 4)))
         rows.append(",".join([protocol, run, str(len(rs))] + [f"{x:.4f}" for x in stats]))
     with open(os.path.join(results_dir, "summary.csv"), "w") as fh:
@@ -253,10 +367,18 @@ def aggregate(results_dir):
     print(f"wrote {os.path.join(results_dir, 'summary.csv')}")
 
 
-def inspect(data_dir):
+def inspect(args):
+    if args.dataset == "gameemo":
+        files = find_gameemo_files(args.data_dir, args.gameemo_variant)
+        subjects = sorted({s for s, _ in files})
+        print(f"{len(files)} recordings, subjects {subjects}")
+        path = files[min(files)]
+        sig = read_gameemo_csv(path)
+        print(f"  {path}: {sig.shape[0]} samples ({sig.shape[0] / GAMEEMO_FS:.1f} s) x {sig.shape[1]} channels")
+        return
     for folder in ("eeg_feature_smooth", "eye_feature_smooth"):
         for session in (1, 2, 3):
-            files = sorted(glob.glob(os.path.join(data_dir, folder, str(session), "*.mat")))
+            files = sorted(glob.glob(os.path.join(args.data_dir, folder, str(session), "*.mat")))
             print(f"{folder}/{session}: {len(files)} files, subjects {sorted(subject_id(f) for f in files)}")
             if files and session == 1:
                 mat = loadmat(files[0])
@@ -266,13 +388,35 @@ def inspect(data_dir):
                     print(f"  {k}: shape {np.asarray(mat[k]).shape}")
 
 
-def make_synthetic(out_dir, n_subjects=15, seed=0):
+def make_synthetic_gameemo(out_dir, n_subjects=6, seconds=60, seed=0):
+    """Write small GAMEEMO-shaped CSVs: noise plus class- and subject-specific band power."""
+    if os.path.isdir(out_dir) and any(f.endswith(".csv") for _, _, fs in os.walk(out_dir) for f in fs):
+        return
+    rng = np.random.default_rng(seed)
+    t = np.arange(seconds * GAMEEMO_FS) / GAMEEMO_FS
+    freqs = [2, 6, 10, 20, 40]  # one tone per band
+    shared = rng.uniform(0.5, 1.5, size=(4, len(freqs), 14))
+    for s in range(1, n_subjects + 1):
+        own = rng.uniform(0.5, 1.5, size=(4, len(freqs), 14))
+        gain = rng.uniform(0.5, 2.0, size=14)  # subject-specific electrode contact
+        folder = os.path.join(out_dir, f"(S{s:02d})", "Preprocessed EEG Data", ".csv format")
+        os.makedirs(folder, exist_ok=True)
+        for g in range(1, 5):
+            amp = 0.5 * shared[g - 1] + 0.5 * own[g - 1]                      # (bands, channels)
+            sig = sum(amp[b] * np.sin(2 * np.pi * f * t + rng.uniform(0, 6.3))[:, None]
+                      for b, f in enumerate(freqs))
+            sig = gain * (sig + rng.normal(scale=2.0, size=(len(t), 14)))
+            header = ",".join(GAMEEMO_CHANNELS)
+            np.savetxt(os.path.join(folder, f"S{s:02d}G{g}AllChannels.csv"), sig, delimiter=",",
+                       header=header, comments="", fmt="%.4f")
+    print(f"wrote synthetic GAMEEMO-shaped data to {out_dir}")
+
+
+def make_synthetic_seed(out_dir, n_subjects=15, seed=0):
     """Write small SEED-IV-shaped feature files with a weak class signal plus subject offsets."""
     if glob.glob(os.path.join(out_dir, "eeg_feature_smooth", "1", "*.mat")):
         return
     rng = np.random.default_rng(seed)
-    # Class signal = a weak pattern shared by everyone + a stronger person-specific one,
-    # so (as with real EEG) models do better within a subject than on new subjects.
     eeg_shared, eye_shared = rng.normal(size=(4, 62, 5)), rng.normal(size=(4, 31))
     for s in range(1, n_subjects + 1):
         eeg_own, eye_own = rng.normal(size=(4, 62, 5)), rng.normal(size=(4, 31))
@@ -281,12 +425,12 @@ def make_synthetic(out_dir, n_subjects=15, seed=0):
             eeg_mat, eye_mat = {}, {}
             for t in range(1, 25):
                 c, w = SESSION_LABELS[session][t - 1], int(rng.integers(8, 15))
-                trial_noise = rng.normal(scale=0.5, size=(62, 5))  # clip-to-clip variation
+                trial_noise = rng.normal(scale=0.5, size=(62, 5))
                 eeg = (0.06 * eeg_shared[c] + 0.12 * eeg_own[c] + eeg_offset + trial_noise
                        + rng.normal(size=(w, 62, 5)))
                 eye = 0.25 * eye_shared[c] + 0.25 * eye_own[c] + eye_offset + rng.normal(size=(w, 31))
-                eeg_mat[f"de_LDS{t}"] = eeg.transpose(1, 0, 2)   # (62, W, 5) like SEED-IV
-                eye_mat[f"eye_{t}"] = eye.T                        # (31, W)
+                eeg_mat[f"de_LDS{t}"] = eeg.transpose(1, 0, 2)
+                eye_mat[f"eye_{t}"] = eye.T
             for folder, mat in (("eeg_feature_smooth", eeg_mat), ("eye_feature_smooth", eye_mat)):
                 path = os.path.join(out_dir, folder, str(session))
                 os.makedirs(path, exist_ok=True)
@@ -296,28 +440,43 @@ def make_synthetic(out_dir, n_subjects=15, seed=0):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--data-dir", default="/data/SEED_IV", help="folder holding eeg_feature_smooth/ and eye_feature_smooth/")
+    p.add_argument("--dataset", choices=("gameemo", "seed_iv"), default="gameemo")
+    p.add_argument("--data-dir", help="raw dataset folder (default /data/gameemo or /data/SEED_IV)")
+    p.add_argument("--features", help="precomputed feature .npz written by --extract (skips raw loading)")
+    p.add_argument("--extract", metavar="NPZ", help="compute features, save them to NPZ and exit")
     p.add_argument("--results-dir", default="results")
     p.add_argument("--protocol", choices=PROTOCOLS, default="loso")
     p.add_argument("--fold", type=int, default=0, help="fold index (one pod per fold)")
-    p.add_argument("--modality", choices=("eeg", "eye", "fusion"), default="eeg")
     p.add_argument("--model", choices=("logreg", "svm", "mlp"), default="logreg")
-    p.add_argument("--feature", default="de_LDS", help="EEG key prefix: de_LDS, de_movingAve, psd_LDS, psd_movingAve")
-    p.add_argument("--eye-prefix", default="eye_", help="eye-movement key prefix in the .mat files")
     p.add_argument("--subject-norm", action="store_true", help="z-score each subject with its own statistics")
     p.add_argument("--seed", type=int, default=42)
+    g = p.add_argument_group("GAMEEMO")
+    g.add_argument("--gameemo-variant", choices=("preprocessed", "raw"), default="preprocessed")
+    g.add_argument("--window", type=float, default=4.0, help="window length in seconds")
+    g.add_argument("--step", type=float, default=2.0, help="step between window starts in seconds")
+    g = p.add_argument_group("SEED-IV")
+    g.add_argument("--modality", choices=("eeg", "eye", "fusion"), default="eeg")
+    g.add_argument("--feature", default="de_LDS", help="EEG key prefix: de_LDS, de_movingAve, psd_LDS, psd_movingAve")
+    g.add_argument("--eye-prefix", default="eye_", help="eye-movement key prefix in the .mat files")
     p.add_argument("--inspect", action="store_true", help="print the dataset layout and exit")
     p.add_argument("--aggregate", action="store_true", help="summarize fold results and exit")
-    p.add_argument("--synthetic", metavar="DIR", help="generate synthetic data in DIR and use it")
+    p.add_argument("--synthetic", metavar="DIR", help="generate synthetic data for --dataset in DIR and use it")
     args = p.parse_args()
 
     if args.aggregate:
         return aggregate(args.results_dir)
     if args.synthetic:
-        make_synthetic(args.synthetic)
+        (make_synthetic_gameemo if args.dataset == "gameemo" else make_synthetic_seed)(args.synthetic)
         args.data_dir = args.synthetic
+    if args.data_dir is None:
+        args.data_dir = "/data/gameemo" if args.dataset == "gameemo" else "/data/SEED_IV"
     if args.inspect:
-        return inspect(args.data_dir)
+        return inspect(args)
+    if args.extract:
+        d = load_data(args)
+        os.makedirs(os.path.dirname(os.path.abspath(args.extract)), exist_ok=True)
+        np.savez_compressed(args.extract, **d)
+        return print(f"wrote {args.extract} ({d['X'].shape[0]} windows x {d['X'].shape[1]} features)")
     run_fold(args)
 
 
