@@ -99,12 +99,13 @@ k logs job/job-bxnwx2-prep > evidence/logs/prep.log 2>&1
 tail -25 evidence/logs/prep.log | tee -a "$LOG"
 [ $ok -eq 0 ] || die "prep Job failed: send evidence/logs/prep.log to Claude"
 
-# --- 3. All experiments: 28 pods, one subject each
+# --- 3. All experiments: one pod per subject (27 usable subjects)
 create_job k8s/gameemo-job.yaml
 sleep 90
 k get pods -l job-name=job-bxnwx2-gameemo -o wide > evidence/logs/pods_running.txt 2>&1
 log "pods after 90 s:"; tee -a "$LOG" < evidence/logs/pods_running.txt
-job_done job-bxnwx2-gameemo 28 120; ok=$?
+WANT=$(awk '/^  completions:/{print $2; exit}' k8s/gameemo-job.yaml)
+job_done job-bxnwx2-gameemo "$WANT" 120; ok=$?
 k get pods -l job-name=job-bxnwx2-gameemo -o wide > evidence/logs/pods_final.txt 2>&1
 k describe job job-bxnwx2-gameemo > evidence/logs/job_describe.txt 2>&1
 mkdir -p evidence/logs/pods

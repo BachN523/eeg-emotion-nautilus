@@ -1,4 +1,4 @@
-# All GAMEEMO experiments as one Indexed Job: one pod per subject (28 pods).
+# All GAMEEMO experiments as one Indexed Job: one pod per subject (27 pods; S26 has no usable 14-channel data).
 # Pod i runs scripts/run_index.sh i (LOSO + within-subject block split for subject i,
 # plus random-window fold i for i < 5 and the pooled split for i = 0).
 #
@@ -14,8 +14,8 @@ metadata:
   name: job-bxnwx2-gameemo
 spec:
   completionMode: Indexed
-  completions: 28
-  parallelism: 28
+  completions: 27
+  parallelism: 27
   backoffLimit: 6
   ttlSecondsAfterFinished: 86400   # auto-delete the Job and its pods a day after it finishes
   template:

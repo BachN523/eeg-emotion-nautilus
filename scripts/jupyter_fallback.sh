@@ -64,11 +64,13 @@ EOF
   [ -f "$FEATURES" ] || die "feature extraction failed (see $LOGDIR/extract.log)"
 fi
 
-# --- 2. All 28 subject folds, N at a time (same script the Job pods run)
+# --- 2. One fold per subject, N at a time (same script the Job pods run)
 rm -rf "$RESULTS"
-log "running 28 folds with $N workers"
+log "running one fold per subject with $N workers"
 start=$(date +%s)
-seq 0 27 | OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 FEATURES=$FEATURES RESULTS=$RESULTS \
+NSUBJ=$(python3 -c "import numpy as np; print(len(np.unique(np.load('$FEATURES')['subj'])))")
+log "$NSUBJ subjects in the feature file"
+seq 0 $((NSUBJ - 1)) | OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 FEATURES=$FEATURES RESULTS=$RESULTS \
   xargs -P "$N" -I{} sh -c 'sh scripts/run_index.sh {} > '"$LOGDIR"'/fold_{}.log 2>&1 && echo "fold {} done" || echo "fold {} FAILED"' \
   | while read -r line; do log "$line"; done
 log "all folds finished in $(( ($(date +%s) - start) / 60 )) min"
