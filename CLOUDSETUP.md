@@ -8,7 +8,7 @@ How the reported results were produced on the National Research Platform (Nautil
 | Code + CI | https://gitlab.nrp-nautilus.io/bxnwx2/eeg-emotion-nautilus |
 | Image | `gitlab-registry.nrp-nautilus.io/bxnwx2/eeg-emotion-nautilus:latest` (also tagged with the commit SHA) |
 | Storage | PVC `bxnwx2-pv`, mounted at `/data` in every pod |
-| Workload | Indexed Job `job-bxnwx2-gameemo`: 28 pods × 1 CPU / 2 GiB |
+| Workload | Indexed Job `job-bxnwx2-gameemo`: 27 pods × 1 CPU / 2 GiB |
 
 ```
  JupyterHub (GP-Engine)                     Nautilus GitLab                    Nautilus cluster
@@ -17,7 +17,7 @@ How the reported results were produced on the National Research Platform (Nautil
  kaggle download GAMEEMO                                                             │
  main.py --extract  → gameemo_de.npz                                                 ▼
  kubectl cp ─────────────────────────────────────────────────────────▶  PVC /data/gameemo_de.npz
- kubectl create -f k8s/gameemo-job.yaml ─────────────────────────────▶  28 pods, one per subject
+ kubectl create -f k8s/gameemo-job.yaml ─────────────────────────────▶  27 pods, one per subject
                                                                          → /data/results/*/*/fold_XX.json
  kubectl cp ◀──────────────────────────────── aggregate + figures (pvc-shell pod)
  commit reports/ + evidence/
@@ -31,7 +31,7 @@ cd ~/project1/eeg-emotion-nautilus
 bash scripts/nautilus_all.sh
 ```
 
-[`scripts/nautilus_all.sh`](scripts/nautilus_all.sh) automates steps 1–8 below. It stores the Kaggle key as a Kubernetes Secret, pushes the repo, waits for the CI image of that commit, and pins every Job to that image tag. It then runs [`k8s/prep-job.yaml`](k8s/prep-job.yaml), which downloads GAMEEMO straight onto the PVC (the 5 GB JupyterHub home is too small) and extracts features, then runs the 28-pod experiment Job. Finally it aggregates the results, draws the figures, copies results and logs into `reports/` and `evidence/logs/`, and commits and pushes them. Progress is logged to `evidence/logs/run_all.log`.
+[`scripts/nautilus_all.sh`](scripts/nautilus_all.sh) automates steps 1–8 below. It stores the Kaggle key as a Kubernetes Secret, pushes the repo, waits for the CI image of that commit, and pins every Job to that image tag. It then runs [`k8s/prep-job.yaml`](k8s/prep-job.yaml), which downloads GAMEEMO straight onto the PVC (the 5 GB JupyterHub home is too small) and extracts features, then runs the 27-pod experiment Job. Finally it aggregates the results, draws the figures, copies results and logs into `reports/` and `evidence/logs/`, and commits and pushes them. Progress is logged to `evidence/logs/run_all.log`.
 
 ## Step by step
 
@@ -67,7 +67,7 @@ GAMEEMO's license is "copyright-authors", so it is downloaded by each user and n
 ```bash
 pip install --upgrade kaggle                       # ~/.kaggle/kaggle.json, chmod 600
 kaggle datasets download -d wajahat1064/emotion-recognition-using-eeg-and-computer-games -p ~/project1/gameemo --unzip
-python main.py --dataset gameemo --data-dir ~/project1/gameemo --inspect     # 112 recordings, 28 subjects
+python main.py --dataset gameemo --data-dir ~/project1/gameemo --inspect     # 112 recordings found; S26 has no usable 14-channel copy, so 27 subjects are used
 python main.py --dataset gameemo --data-dir ~/project1/gameemo --extract ~/project1/gameemo_de.npz
 ```
 
@@ -86,13 +86,13 @@ k exec pod-bxnwx2-pvc-shell -- ls -la /data
 
 Keep this pod for steps 6–7 (it exits by itself after 3 hours).
 
-## 5. Run all experiments (Indexed Job, 28 pods)
+## 5. Run all experiments (Indexed Job, 27 pods)
 
 ```bash
 k create -f k8s/gameemo-job.yaml
 k get pods -l job-name=job-bxnwx2-gameemo -o wide        # screenshot: evidence/
 k logs job-bxnwx2-gameemo-0-xxxxx                        # any pod; name from the line above
-k get job job-bxnwx2-gameemo                             # COMPLETIONS 28/28 when done
+k get job job-bxnwx2-gameemo                             # COMPLETIONS 27/27 when done
 ```
 
 Pod *i* runs `scripts/run_index.sh i`: LOSO and the within-subject time-block split for subject *i* with logistic regression, RBF SVM and PCA+MLP; LOSO with per-subject z-scoring (SVM, MLP); the random-window fold *i* for *i* < 5; and the pooled split on pod 0. Each run writes `/data/results/<protocol>/<run>/fold_XX.json`.

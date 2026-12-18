@@ -48,10 +48,10 @@ states), we extract differential-entropy features and evaluate three classifiers
 random windows, held-out recordings with subjects pooled, a within-subject time-block split, and
 leave-one-subject-out (LOSO). The pipeline runs on the National Research Platform (Nautilus): GitLab CI
 builds the container image, a Kubernetes Job downloads the data onto a persistent volume, and the
-folds run in parallel. With random windows, a PCA+MLP reaches 95.0\% window accuracy. On unseen
-subjects the same model reaches 74.9\% (chance 25\%), and logistic regression and an RBF SVM fall to
-about 46\%. Holding out whole recordings while keeping each subject's other recordings in training
-drops accuracy \emph{below} chance (12--32\%). This shows the classifiers lean heavily on subject and
+folds run as a 27-pod Kubernetes Indexed Job. With random windows, a PCA+MLP reaches 95.3\% window
+accuracy. On unseen subjects the same model reaches 74.4\% (chance 25\%), and logistic regression
+and an RBF SVM fall to about 46\%. Holding out whole recordings while keeping each subject's other
+recordings in training drops accuracy to around or \emph{below} chance (12--34\%). This shows the classifiers lean heavily on subject and
 recording identity. Per-subject feature normalization raises LOSO accuracy to 82--84\%. Headline
 numbers on this dataset therefore depend more on the split than on the model.
 \end{abstract}
@@ -168,18 +168,33 @@ repository or the public image. Instead, a Kubernetes \emph{prep Job} reads the 
 a Kubernetes Secret, downloads the 2.3\,GB dataset directly onto the project's 50\,GiB persistent
 volume claim (PVC), checks every recording, and writes the feature file to the PVC.
 
-The experiments are designed as a single Kubernetes Indexed Job \citep{k8sindexedjob} with one
-completion per subject. Kubernetes gives each pod an index $i$. Pod $i$ runs every experiment that
+All experiments run as a single Kubernetes Indexed Job \citep{k8sindexedjob} with 27 completions, one
+per subject. Kubernetes gives each pod an index $i \in [0, 26]$. Pod $i$ runs every experiment that
 holds out subject $i$, plus random-window fold $i$ for $i<5$ and the pooled split on pod~0. Each pod
-requests 1~CPU and 2~GiB, which keeps it within Nautilus's resource-usage policy \citep{nrp2026}, and
-writes one JSON file per fold. When the final run was launched, the cluster's API server was
-refusing all new objects for every user (\texttt{etcdserver: mvcc: database space exceeded}: the
-cluster's shared key-value store had reached its size limit). The driver retried, but to meet the
-deadline the same per-index script (\texttt{scripts/run\_index.sh}) was run for all 27 indices as 8
-parallel worker processes inside the already-running Nautilus JupyterHub pod, which was unaffected
-by the outage. It used the same commit, features and folds. All 27 folds (234 model fits) finished
-in under three minutes. The Job manifest is unchanged in the repository and re-runs as designed once
-the cluster accepts new objects.
+writes one JSON file per fold to the PVC, and a helper pod then aggregates them into the tables and
+figures below. The scheduler placed the 27 pods on 13 nodes at about eight institutions (SDSC,
+UC Santa Cruz, Calit2, Oklahoma State, SDSU, UAH, UC Merced, Jackson State). All 27 succeeded with
+no restarts. Logs, pod listings and screenshots are in \texttt{evidence/}.
+
+\textbf{Resources and cost.} Each pod requests 1~CPU and 2~GiB with equal limits, which keeps it
+within Nautilus's resource-usage policy \citep{nrp2026}. No GPU is requested, even though several
+pods landed on GPU nodes. Sampling \texttt{kubectl top} every 30\,s showed 0.93--1.00 CPU per running
+pod, so the CPU request was fully used, but only 71--174\,MiB of memory. Memory was therefore
+over-provisioned by about 10$\times$, and 512\,MiB would be a better request. The 234 model fits used
+20.9 CPU-minutes in total. The Job ran for 8.1 minutes of wall-clock time: 25 pods finished within
+about 2.5 minutes, and the rest of the time went to two pods on one node that took about 6 minutes
+to download the image. The cost was kept low in four ways: (i) the dataset is downloaded once to
+the PVC and reused; (ii) the CI build reuses cached image layers; (iii) finished Jobs delete
+themselves after 24 hours (\texttt{ttlSecondsAfterFinished}); and (iv) all pods are CPU-only.
+
+Earlier the same day, the cluster's API server refused all new objects for every user for about 20
+minutes (\texttt{etcdserver: mvcc: database space exceeded}: the cluster's shared key-value store
+had reached its size limit). During the outage, the same per-index script ran as 8 parallel processes
+inside the Nautilus JupyterHub pod. That run serves as a cross-check: SVM results match the Job
+exactly, and every other window accuracy agrees within 1.7 points. The small differences come from
+JupyterHub's scikit-learn version differing from the version pinned in the image, which is a
+concrete reason to run from a pinned container. All numbers reported below come from the
+Kubernetes Job.
 
 \begin{figure}[t]
 \centering\small
@@ -187,10 +202,11 @@ the cluster accepts new objects.
  git push --> GitLab CI (Kaniko) --> registry image:<commit SHA> ----------+
  Kaggle key (Secret) --> prep Job: download GAMEEMO --> PVC /data          |
                          check recordings, extract features --> .npz       v
-       Indexed Job: pod 0 ... pod 26 (1 CPU / 2 GiB, one subject each)  [fallback:
-                                                    |                    8 workers in
-       results/<protocol>/<run>/fold_XX.json <------+                    JupyterHub pod]
-                --> aggregate, figures, LaTeX table --> git push
+       Indexed Job: pod 0 ... pod 26  (1 CPU / 2 GiB each, one subject each,
+                                       scheduled on 13 nodes across the cluster)
+                                                    |
+       PVC: results/<protocol>/<run>/fold_XX.json --+--> helper pod: aggregate,
+                                                         figures, LaTeX table --> git push
 \end{verbatim}
 \caption{Pipeline on Nautilus. Code reaches the cluster only as a CI-built image, and data only
 through the PVC.}
@@ -200,9 +216,9 @@ through the PVC.}
 % ---------------------------------------------------------------- 4
 \section{Results}
 Table~\ref{tab:results} and Figure~\ref{fig:protocols} give the main result. With random windows, the
-MLP reaches 95.0\% $\pm$ 0.2 and the SVM 89.0\% $\pm$ 0.4 window accuracy, and both classify every
+MLP reaches 95.3\% $\pm$ 0.3 and the SVM 89.0\% $\pm$ 0.4 window accuracy, and both classify every
 recording correctly by majority vote. That is in line with the $>$95\% figures common in public
-notebooks. On subjects the model has never seen (LOSO), the MLP drops to 74.9\% $\pm$ 11.9 (89.8\% at
+notebooks. On subjects the model has never seen (LOSO), the MLP drops to 74.4\% $\pm$ 11.6 (88.9\% at
 recording level). Logistic regression and the SVM fall much further, to 46.6\% and 45.7\%: barely
 half their random-window accuracy, though still above chance.
 
@@ -225,22 +241,22 @@ The two intermediate splits behave very differently. In the \emph{within-subject
 each subject's own model, tested on the last 30\% of each recording with no shared samples, still
 reaches 80.5--83.5\% for all three models. A subject's four recordings therefore stay separable over
 time. The \emph{pooled} split holds out whole recordings but keeps each subject's other recordings
-in training, and here accuracy collapses to 27.5\% (logistic regression), 31.8\% (MLP) and 12.3\%
+in training, and here accuracy collapses to 27.5\% (logistic regression), 33.5\% (MLP) and 12.3\%
 (SVM). The SVM's result is well below chance: it labels only 1 of the 22 held-out recordings
 correctly. This split has only one fold, so its exact values are noisy, but the direction is clear.
 
-Per-subject z-scoring lifts LOSO accuracy to 82.3\% (SVM) and 83.6\% (MLP), with 97--98\% of
+Per-subject z-scoring lifts LOSO accuracy to 82.3\% (SVM) and 84.0\% (MLP), with 97--98\% of
 recordings correct. That matches the within-subject results, so most of what separates subjects is
 a per-subject offset and scale in the features rather than a different pattern.
-Figure~\ref{fig:subjects} breaks LOSO accuracy down by subject. It ranges from 32.3\% (S12, close to
-chance) to 92.1\% (S04), and 26 of 27 subjects exceed 50\%. For 20 subjects all four recordings
-are classified correctly by majority vote. For six subjects (S02, S04, S08, S10, S11, S16), the model
-trained on 26 other people beats the subject's own within-block model, which has only about 400
+Figure~\ref{fig:subjects} breaks LOSO accuracy down by subject. It ranges from 33.6\% (S12, close to
+chance) to 88.7\% (S03), and 26 of 27 subjects exceed 50\%. For 16 subjects all four recordings
+are classified correctly by majority vote. For six subjects (S02, S08, S10, S16, S24, S28), the model
+trained on 26 other people beats the subject's own within-block model, which has only about 420
 training windows. Figure~\ref{fig:confusion} compares the confusion matrices. Random windows give
-94--96\% recall for every class. Under LOSO, recall is highest for boring (80\%) and funny (82\%)
-and lowest for calm (68\%) and horror (71\%). Errors stay within the same arousal level more often
-than they cross it (horror$\to$funny 15\%, calm$\to$boring 11\%; same-arousal confusions average
-10.8\% per cell against 7.0\% for cross-arousal ones). Valence appears harder to transfer across
+94--96\% recall for every class. Under LOSO, recall is highest for boring (81\%) and funny (78\%)
+and lowest for calm and horror (69\% each). Errors stay within the same arousal level more often
+than they cross it (horror$\to$funny 14\%, calm$\to$boring 10\%; same-arousal confusions average
+11.0\% per cell against 7.3\% for cross-arousal ones). Valence appears harder to transfer across
 people than arousal.
 
 \begin{figure}[t]
@@ -268,8 +284,8 @@ strongly the models rely on this. Given a new recording from a familiar subject,
 subject's \emph{other} classes (the ones seen in training), which drives accuracy below chance.
 Under a random split, accuracy measures identity as much as emotion.
 
-\textbf{What survives.} LOSO shows that some pattern does transfer to new people: 74.9\% of windows
-and 89.8\% of recordings with the MLP, against 25\% chance. Two cautions apply. First, the games
+\textbf{What survives.} LOSO shows that some pattern does transfer to new people: 74.4\% of windows
+and 88.9\% of recordings with the MLP, against 25\% chance. Two cautions apply. First, the games
 differ in more than emotion (visual pace, startle and laughter that add muscle artifacts, and a
 fixed playing order that is shared across subjects), so a cross-subject signal is not necessarily an
 emotional one \citep{li2021perils}. Second, the linear and RBF models collapse under LOSO but
@@ -289,22 +305,23 @@ Labels are the intended emotion of each game rather than self-reports. Hyperpara
 tuned, which may understate the best achievable LOSO accuracy, but this keeps every protocol
 comparable. Only one random seed was used for the random-window folds.
 
-\textbf{Cloud lessons.} Organizing the work as one subject per worker made the evaluation
-embarrassingly parallel and replaced the bash loops our earlier project ran on a single VM. Pinning
-every workload to the image tag of the current commit meant the data preparation, the experiments
-and the fallback all ran identical code. The computation itself was small: 234 model fits took
-under three minutes on 8 cores. Here the cloud mattered more for reproducibility, isolation and
-storage (a 2.3\,GB dataset that did not fit in the 5\,GB JupyterHub home) than for raw compute.
+\textbf{Cloud lessons.} One pod per subject made the evaluation embarrassingly parallel: one
+\texttt{kubectl create} replaced the bash loops our earlier project ran on a single VM. Pinning every
+workload to the image tag of the current commit meant the data preparation and all 27 pods ran
+identical code. The JupyterHub cross-check showed that an unpinned environment already shifts MLP
+results by up to 1.7 points. The computation itself was small (20.9 CPU-minutes). Here the cloud
+mattered more for reproducibility, isolation and storage (a 2.3\,GB dataset that did not fit in the
+5\,GB JupyterHub home) than for raw compute. With jobs this short, the slowest node to download the
+image dominated wall-clock time, so a smaller image or a pre-pull would help more than extra CPUs.
 Most of the friction was operational: GitLab token scopes and roles, a Kaggle client with a missing
-dependency, an inconsistent dataset copy, and finally a cluster-wide outage. A shared cluster has
-shared failure modes, so the driver retries refused requests, and the same per-fold script can run
-outside Kubernetes when it has to.
+dependency, an inconsistent dataset copy, and a cluster-wide outage. A shared cluster has shared
+failure modes, so the driver retries refused requests.
 
 % ---------------------------------------------------------------- 6
 \section{Conclusion}
 \label{sec:conclusion}
 On GAMEEMO, the same features and models score anywhere from 12\% to 95\% depending only on how the
-data is split. Random-window evaluation yields 95\%, while new subjects get 75\% at best, and only
+data is split. Random-window evaluation yields 95\%, while new subjects get 74\% at best, and only
 with the MLP. Holding out recordings from familiar subjects drops accuracy below chance, which shows
 how much the models rely on identity. Subject-independent evaluation should be the default for EEG
 emotion recognition, and per-subject calibration is the most promising way to close the gap.

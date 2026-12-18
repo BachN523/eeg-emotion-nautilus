@@ -42,7 +42,7 @@ Any folder layout works: the loader searches recursively for `S01G1AllChannels.c
 python main.py --dataset gameemo --data-dir gameemo --inspect
 ```
 
-Expected: 112 recordings from 28 subjects, about 38,252 samples (≈ 299 s) × 14 channels each.
+Expected: 112 recordings from 28 subjects (in the Kaggle copy, S26 has no usable 14-channel data, so extraction keeps 108 recordings from 27 subjects), about 38,252 samples (≈ 299 s) × 14 channels each.
 
 ## 4. Extract features (once, about 1 minute)
 
@@ -64,8 +64,8 @@ python main.py --features data/gameemo_de.npz --protocol loso --fold 0 --model s
 |---|---|---|---|
 | `random_window` | 80% of all windows, shuffled | the other 20% | 5 |
 | `pooled` | 80% of recordings, all subjects mixed | remaining 20% of recordings | 1 |
-| `within_block` | one subject, first 70% of each recording | same subject, last 30% (overlapping windows dropped) | 28 |
-| `loso` | 27 subjects | the held-out subject | 28 |
+| `within_block` | one subject, first 70% of each recording | same subject, last 30% (overlapping windows dropped) | 27 |
+| `loso` | 26 subjects | the held-out subject | 27 |
 
 Models: `--model logreg | svm | mlp`. Add `--subject-norm` to z-score every subject with its own (unlabeled) statistics.
 

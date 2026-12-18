@@ -1,6 +1,6 @@
 # Leak-Free EEG Emotion Recognition on Nautilus
 
-Four-class emotion recognition (boring, calm, horror, funny) from 14-channel consumer EEG ([GAMEEMO](https://doi.org/10.1016/j.bspc.2020.101951), 28 subjects). The project asks one question: **does the model still work on people it was never trained on?** To answer it, the same features and models are evaluated under four train/test splits, from the common but leaky random-window split to leave-one-subject-out. Every fold runs as a pod in a Kubernetes Indexed Job on the National Research Platform (Nautilus).
+Four-class emotion recognition (boring, calm, horror, funny) from 14-channel consumer EEG ([GAMEEMO](https://doi.org/10.1016/j.bspc.2020.101951), 27 usable subjects). The project asks one question: **does the model still work on people it was never trained on?** To answer it, the same features and models are evaluated under four train/test splits, from the common but leaky random-window split to leave-one-subject-out. Every fold runs as a pod in a Kubernetes Indexed Job on the National Research Platform (Nautilus).
 
 DATA SCI 8420 final project, Bach Nguyen (bxnwx2).
 
@@ -17,7 +17,7 @@ main.py                  features (GAMEEMO DE / SEED-IV), protocols, models, one
 scripts/run_index.sh     every experiment owned by Job pod i
 scripts/make_figures.py  report figures + LaTeX results table from the fold JSONs
 Dockerfile, .gitlab-ci.yml   image built by Kaniko in GitLab CI -> Nautilus container registry
-k8s/gameemo-job.yaml     28-pod Indexed Job (one subject per pod)
+k8s/gameemo-job.yaml     27-pod Indexed Job (one subject per pod)
 k8s/smoke-test-pod.yaml  checks the image on synthetic data
 k8s/pvc-shell-pod.yaml   helper pod for copying data/results to and from the PVC
 reports/                 results: summary tables, figures, per-fold JSON (metrics only)
@@ -42,8 +42,8 @@ python main.py --aggregate --results-dir results
 |---|---|---|---|
 | `random_window` | 80% of shuffled windows | the other 20% (overlapping neighbors in train: **leaky**) | 5 |
 | `pooled` | 80% of recordings, all subjects mixed | remaining recordings | 1 |
-| `within_block` | first 70% of each of one subject's recordings | last 30% (no shared samples) | 28 |
-| `loso` | 27 subjects | the held-out subject | 28 |
+| `within_block` | first 70% of each of one subject's recordings | last 30% (no shared samples) | 27 |
+| `loso` | 26 subjects | the held-out subject | 27 |
 
 Features: each channel band-pass filtered into δ, θ, α, β, γ; differential entropy on 4 s windows every 2 s, giving 70 features. Models: logistic regression, RBF SVM, PCA + MLP (100, 50). Scalers are fit on the training fold only. `--subject-norm` z-scores each subject with its own unlabeled statistics and is reported as a separate, transductive setting.
 
