@@ -1,43 +1,38 @@
-# EEG + Eye-Movement Emotion Recognition on Nautilus
+# Leak-Free EEG Emotion Recognition on Nautilus
 
-Four-class emotion recognition (neutral, sad, fear, happy) on the SEED-IV dataset, built to answer one question: **do the models still work on people and film clips they were never trained on?** Every cross-validation fold runs as its own pod in a Kubernetes Job on Nautilus (NRP).
+Four-class emotion recognition (boring, calm, horror, funny) from 14-channel consumer EEG ([GAMEEMO](https://doi.org/10.1016/j.bspc.2020.101951), 28 subjects). The project asks one question: **does the model still work on people it was never trained on?** To answer it, the same features and models are evaluated under four train/test splits, from the common but leaky random-window split to leave-one-subject-out. Every fold runs as a pod in a Kubernetes Indexed Job on the National Research Platform (Nautilus).
 
-DATA SCI 8420 final project. Bach Nguyen (bxnwx2).
+DATA SCI 8420 final project, Bach Nguyen (bxnwx2).
 
-## Background and attribution
+| Guide | What it covers |
+|---|---|
+| [SETUP.md](SETUP.md) | Step-by-step local run: install, synthetic smoke test, download, features, experiments, figures, report |
+| [CLOUDSETUP.md](CLOUDSETUP.md) | Nautilus run: GitLab CI image, PVC, Indexed Job, collecting results and evidence |
+| [AI_DISCLOSURE.md](AI_DISCLOSURE.md) | Generative-AI use |
 
-This project extends the CMP_SC 4001/4720 group project *Brainwaves and Emotions: Mapping the Mind with Machine Learning* (Joshua Green, Bach Nguyen, Bond Leung, University of Missouri, 2025) and its FABRIC pipeline repository, [JoshGreen000/4001_CI_Bio_Eng_Final_Project](https://github.com/JoshGreen000/4001_CI_Bio_Eng_Final_Project). That project reported 69% accuracy (PCA + MLP on SEED-IV differential-entropy features) using a split in which every subject appeared in both the training and the test data.
-
-The code in this repository is new. It re-implements the earlier best model (`--protocol pooled --model mlp`) only as a reference point. Anything copied from the original repository is listed here with its source commit and my teammates' permission:
-
-- *(nothing copied yet)*
-
-## What's new compared with the original project
-
-- **Leak-free evaluation.** Four protocols, from the original pooled split to leave-one-subject-out with held-out film clips (table below).
-- **Real multimodal fusion.** SEED-IV's eye-movement features are recorded at the same time as the EEG, from the same people, so the two can be fused window by window (`--modality fusion`). The earlier EEG and fMRI data came from different people and could not be.
-- **Cloud-native runs.** One pod per fold (Kubernetes Indexed Job) instead of bash loops limited to three parallel jobs on one VM.
-
-## Data (not in this repo)
-
-SEED-IV comes from the BCMI Lab at Shanghai Jiao Tong University; access is granted on request under a license agreement. Keep it on the PVC only:
+## Repository layout
 
 ```text
-/data/SEED_IV/
-├─ eeg_feature_smooth/{1,2,3}/<subject>_<date>.mat   # de_LDS1..de_LDS24, each (62 channels, windows, 5 bands)
-└─ eye_feature_smooth/{1,2,3}/<subject>_<date>.mat   # eye-movement features (31 per window)
+main.py                  features (GAMEEMO DE / SEED-IV), protocols, models, one fold per call, --aggregate
+scripts/run_index.sh     every experiment owned by Job pod i
+scripts/make_figures.py  report figures + LaTeX results table from the fold JSONs
+Dockerfile, .gitlab-ci.yml   image built by Kaniko in GitLab CI -> Nautilus container registry
+k8s/gameemo-job.yaml     28-pod Indexed Job (one subject per pod)
+k8s/smoke-test-pod.yaml  checks the image on synthetic data
+k8s/pvc-shell-pod.yaml   helper pod for copying data/results to and from the PVC
+reports/                 results: summary tables, figures, per-fold JSON (metrics only)
+evidence/                screenshots and logs from the Nautilus run
+report/                  LaTeX source of the final report (main.tex, refs.bib, figures/)
 ```
-
-Run `python main.py --data-dir /data/SEED_IV --inspect` first to confirm the key names and shapes. Eye keys are assumed to be `eye_1` … `eye_24`; change that with `--eye-prefix` if needed.
-
-**Never commit SEED-IV files, or anything derived from them, to GitHub or GitLab.** `.gitignore` blocks `data/` and `*.mat`.
 
 ## Quick start
 
 ```bash
 pip install -r requirements.txt
-python main.py --synthetic /tmp/seed_synth --protocol loso --fold 0   # synthetic data, no download needed
-python main.py --data-dir /data/SEED_IV --protocol loso --fold 0 --model mlp
+python main.py --synthetic /tmp/synth --extract /tmp/synth.npz                       # no download needed
+python main.py --features /tmp/synth.npz --protocol loso --fold 0 --model svm
+python main.py --dataset gameemo --data-dir gameemo --extract data/gameemo_de.npz    # real data (see SETUP.md)
+python main.py --features data/gameemo_de.npz --protocol loso --fold 0 --model svm
 python main.py --aggregate --results-dir results
 ```
 
@@ -45,26 +40,19 @@ python main.py --aggregate --results-dir results
 
 | `--protocol` | Train on | Test on | Folds |
 |---|---|---|---|
-| `pooled` | 80% of trials, all subjects mixed | remaining 20% (same people) | 1 (the original setup) |
-| `within` | one subject's trials 1–16 in one session | that subject's trials 17–24 | 45 (standard SEED-IV protocol) |
-| `loso` | 14 subjects | the held-out subject | 15 |
-| `loso_clip` | 14 subjects, clips 1–16 | held-out subject, clips 17–24 | 15 |
+| `random_window` | 80% of shuffled windows | the other 20% (overlapping neighbors in train: **leaky**) | 5 |
+| `pooled` | 80% of recordings, all subjects mixed | remaining recordings | 1 |
+| `within_block` | first 70% of each of one subject's recordings | last 30% (no shared samples) | 28 |
+| `loso` | 27 subjects | the held-out subject | 28 |
 
-Whole trials always stay on one side of a split. Each fold writes a JSON file with window accuracy, macro-F1, per-class recall, trial-level (majority-vote) accuracy, the confusion matrix, runtime and pod name.
+Features: each channel band-pass filtered into δ, θ, α, β, γ; differential entropy on 4 s windows every 2 s, giving 70 features. Models: logistic regression, RBF SVM, PCA + MLP (100, 50). Scalers are fit on the training fold only. `--subject-norm` z-scores each subject with its own unlabeled statistics and is reported as a separate, transductive setting.
 
-- `--subject-norm` z-scores each subject with its own statistics. That uses the held-out subject's unlabeled features, so report it as a separate setting.
-- If you tune hyperparameters, tune inside the training data with `GroupKFold` over trials or subjects, never over individual windows.
+## Data
 
-## Running on Nautilus
+GAMEEMO (Alakus, Gonen & Turkoglu, 2020) is on Kaggle under a "copyright-authors" license. It is **not** in this repository or in the container image; `.gitignore` and `.dockerignore` block raw data and feature files. Download instructions are in [SETUP.md](SETUP.md#3-download-gameemo).
 
-1. Clone this repo into the PVC (Practice 5.1) so it sits at `/data/project1/eeg-emotion-nautilus`.
-2. Put SEED-IV at `/data/SEED_IV`.
-3. `kubectl -n gp-engine-mizzou-dsa-cloud create -f k8s/loso-job.yaml` (15 pods, one per held-out subject).
-4. When the pods finish: `python main.py --aggregate --results-dir /data/results`.
+The SEED-IV loader from the original proposal (EEG + eye-movement fusion, `within` and `loso_clip` protocols) is kept for future work; SEED-IV access had not been approved in time.
 
-## Roadmap
+## Background and attribution
 
-- [ ] LSTM over consecutive 4-second windows within a trial (GPU Job)
-- [ ] EEG + eye fusion: concatenation (done), CCA shared embedding, deep CCA (stretch)
-- [ ] Docker image built by GitLab CI and stored in the NRP registry
-- [ ] Cross-dataset check on GAMEEMO (stretch)
+This project extends the CMP_SC 4001/4720 group project *Brainwaves and Emotions: Mapping the Mind with Machine Learning* (Joshua Green, Bach Nguyen, Bond Leung, University of Missouri, 2025; [repository](https://github.com/JoshGreen000/4001_CI_Bio_Eng_Final_Project)), which reported 69% on SEED-IV with a split in which every subject appeared in both training and test data. The code here is new; `--model mlp` re-implements that project's best configuration (PCA 99.9% variance + MLP) for comparison. No code was copied from the original repository. Generative-AI assistance is described in [AI_DISCLOSURE.md](AI_DISCLOSURE.md).

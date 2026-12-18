@@ -33,7 +33,7 @@ GAMEEMO (Alakus, Gonen & Turkoglu, 2020) is on Kaggle. Its license is "copyright
 
 ```bash
 pip install kaggle                       # needs ~/.kaggle/kaggle.json (chmod 600), never commit it
-kaggle datasets download -d sigfest/database-for-emotion-recognition-system-gameemo -p gameemo --unzip
+kaggle datasets download -d wajahat1064/emotion-recognition-using-eeg-and-computer-games -p gameemo --unzip
 ```
 
 Any folder layout works: the loader searches recursively for `S01G1AllChannels.csv` … `S28G4AllChannels.csv` (the preprocessed CSVs; `--gameemo-variant raw` uses `S01G1AllRawChannels.csv` instead). Check what it finds:

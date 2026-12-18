@@ -1,0 +1,258 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\usepackage[round,authoryear]{natbib}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\parskip}{3pt}
+
+% Placeholders for numbers that come from the Nautilus run; must all be gone before submission.
+\newcommand{\TODO}[1]{\textcolor{red}{[TODO: #1]}}
+\newcommand{\repo}{\url{https://gitlab.nrp-nautilus.io/bxnwx2/eeg-emotion-nautilus}}
+\graphicspath{{figures/}}
+
+\begin{document}
+
+% ---------------------------------------------------------------- title page
+\begin{titlepage}
+  \centering
+  \vspace*{3cm}
+  {\LARGE\bfseries Do EEG Emotion Classifiers Generalize to New People?\\[4pt]
+   \Large Leak-Free Evaluation of GAMEEMO on the Nautilus Kubernetes Cluster\par}
+  \vspace{1.5cm}
+  {\large Bach Nguyen (bxnwx2)\par}
+  \vspace{4pt}
+  {DATA SCI 8420: Cloud Computing for Data Science\\University of Missouri\par}
+  \vspace{4pt}
+  {December 2026\par}
+  \vspace{1.5cm}
+  {Code, configuration and results: \repo\par}
+  \vfill
+\end{titlepage}
+
+% ---------------------------------------------------------------- abstract
+\begin{abstract}
+EEG emotion-recognition papers and notebooks often report accuracies above 95\%, but many of them
+shuffle overlapping signal windows before splitting, so near-copies of each test window are also in
+the training set. We measure how much of that accuracy survives stricter evaluation. Using GAMEEMO
+\citep{alakus2020gameemo} (28 subjects, 14-channel consumer EEG, four game-induced emotional states),
+we extract differential-entropy features and evaluate three classifiers under four protocols of
+increasing strictness: random windows, pooled held-out recordings, a within-subject time-block split,
+and leave-one-subject-out (LOSO). Each subject's experiments run as one pod of a 28-pod Kubernetes
+Indexed Job on the National Research Platform (Nautilus), using a container image built by GitLab CI.
+Random-window splitting gives \TODO{X}\% accuracy, while the same models reach only \TODO{Y}\% on
+unseen subjects (chance 25\%). \TODO{one sentence on within-block and subject z-scoring}. The
+results suggest that headline numbers on this dataset mostly measure recording identity rather than
+emotion.
+\end{abstract}
+
+% ---------------------------------------------------------------- 1
+\section{Introduction}
+Recognizing a person's emotional state from EEG could support adaptive games, mental-health monitoring
+and brain--computer interfaces. Cheap wearable headsets such as the 14-channel Emotiv EPOC+ make this
+attractive outside the lab, and public datasets recorded with them are popular on platforms like
+Kaggle. In an earlier course project \citep{green2025brainwaves} my team reached 69\% four-class
+accuracy on SEED-IV with PCA and a multilayer perceptron, using a split in which every subject
+appeared in both training and test data. While reviewing a public Kaggle notebook for Lab~5.04, I
+found it reported 98\% on a similar task, but it split shuffled one-second windows at random and fit
+its scaler on the full dataset before splitting.
+
+Both cases raise the same question: \emph{would the model work on someone it has never seen?} That is
+the case that matters for any real application, and it is the one random splits never test. This
+project answers it with three contributions:
+\begin{enumerate}\itemsep0pt
+  \item A side-by-side comparison of four evaluation protocols on GAMEEMO. Every protocol uses the same
+        features and models, so the differences in accuracy come only from the split.
+  \item An evaluation pipeline that runs on the cloud: one fold per pod in a Kubernetes Indexed Job, an
+        image built reproducibly by GitLab CI with Kaniko, and data and results kept on a persistent
+        volume.
+  \item A public, documented repository (\repo) that anyone can re-run from the setup guides.
+\end{enumerate}
+
+The original plan used SEED-IV, which also records eye movements. The licence request was not
+approved in time, so the experiments use GAMEEMO, which has more subjects (28 vs.\ 15) and a
+consumer-grade headset. The SEED-IV loader is still in the code for future work
+(Section~\ref{sec:conclusion}).
+
+% ---------------------------------------------------------------- 2
+\section{Related Work}
+\textbf{Datasets and features.} DEAP \citep{koelstra2012deap} and the SEED family
+\citep{zheng2015bands, zheng2019emotionmeter} are the standard laboratory benchmarks. They use
+32--62-channel research caps and music-video or film stimuli. GAMEEMO \citep{alakus2020gameemo}
+recorded 28 participants with a 14-channel Emotiv EPOC+ while they played four games chosen to be
+boring, calm, frightening and funny, one per quadrant of Russell's valence--arousal model
+\citep{russell1980circumplex}. Differential entropy (DE) in the classic frequency bands
+\citep{duan2013de} is the strongest simple feature on SEED \citep{zheng2015bands}, and we use it here.
+
+\textbf{Evaluation leakage.} \citet{kapoor2023leakage} survey data leakage across ML-based science
+and list ``non-independence between train and test'' as a leading cause of irreproducible results.
+For EEG, \citet{li2021perils} show that when all trials of one class are recorded in a single block,
+classifiers can learn slow temporal drift instead of the stimulus, which inflates accuracy. GAMEEMO
+is an extreme block design: each emotion is a single continuous five-minute recording per subject.
+Public EEG emotion notebooks commonly split shuffled windows at random, like the Kaggle notebook
+reviewed above, and this project measures what that choice does to the reported accuracy.
+
+\textbf{Cross-subject EEG.} Subject-independent emotion recognition is known to be much harder than
+subject-dependent recognition, because of differences in anatomy, electrode contact and how each
+person responds emotionally \citep{zheng2019emotionmeter}. Per-subject feature normalization is a
+common, simple adaptation that we include as a separate setting.
+
+% ---------------------------------------------------------------- 3
+\section{Methods}
+\subsection{Data and features}
+GAMEEMO provides, for each of 28 subjects and 4 games, a preprocessed 14-channel recording sampled at
+128\,Hz for about 5 minutes (38{,}252 samples). Labels are the game (boring, calm, horror, funny),
+which gives four balanced classes. Each channel is band-pass filtered (4th-order zero-phase
+Butterworth) into delta (1--4\,Hz), theta (4--8), alpha (8--14), beta (14--31) and gamma (31--50)
+bands. The filtered signals are cut into 4\,s windows every 2\,s, so neighboring windows overlap by
+50\%. For a band-limited Gaussian signal, DE is $\tfrac{1}{2}\log(2\pi e\sigma^2)$, computed from
+each window's variance $\sigma^2$. This gives \TODO{16{,}xxx} windows $\times$ 70 features (14
+channels $\times$ 5 bands).
+
+\subsection{Models}
+All models are scikit-learn pipelines \citep{pedregosa2011sklearn}. A \texttt{StandardScaler} is
+fitted on the training fold only, then one of:
+(i) multinomial logistic regression;
+(ii) an RBF support vector machine ($C=1$, $\gamma=$\,\texttt{scale});
+(iii) PCA keeping 99.9\% of the variance, followed by an MLP with hidden layers (100, 50), which is
+the best configuration from our earlier project.
+Hyperparameters are fixed in advance and not tuned on any test fold.
+
+\subsection{Evaluation protocols}
+Table~\ref{tab:protocols} lists the four protocols, ordered from most to least leakage. The
+\emph{within-block} split cuts each recording at 70\% of its length and drops the window that
+straddles the cut, so no EEG sample is in both training and test data. We also run LOSO with
+\emph{subject z-scoring}, in which each subject's features are standardized with that subject's own
+mean and standard deviation. This uses the test subject's unlabeled data, so we report it separately
+as a transductive setting. We report window-level accuracy, macro-F1, and recording-level accuracy
+(the majority vote over a recording's windows), as mean $\pm$ SD across folds.
+
+\begin{table}[t]
+\centering\small
+\caption{Evaluation protocols, from most to least leakage.}
+\label{tab:protocols}
+\begin{tabular}{llll}
+\toprule
+Protocol & Train & Test & Folds \\
+\midrule
+Random windows & 80\% of all windows, shuffled & remaining 20\% & 5 \\
+Pooled recordings & 80\% of recordings, all subjects & remaining recordings & 1 \\
+Within-subject block & first 70\% of each recording & last 30\%, same subject & 28 \\
+Leave-one-subject-out & 27 subjects & held-out subject & 28 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Cloud implementation}
+Figure~\ref{fig:arch} summarizes the workflow. Every push to the Nautilus GitLab repository triggers
+a CI pipeline in which Kaniko builds the \texttt{Dockerfile} (Python 3.11, pinned NumPy, SciPy,
+scikit-learn, pandas and Matplotlib) without a Docker daemon. Kubernetes pods cannot run privileged
+\texttt{docker build}, which is why Kaniko is used. The pipeline pushes the image to the GitLab
+container registry, tagged with the commit SHA and \texttt{latest}. Raw GAMEEMO data is licensed and
+never enters the repository or the public image. Features are extracted once on JupyterHub, and the
+resulting 70-dimensional feature file is copied to a persistent volume claim (PVC) through a
+short-lived helper pod.
+
+All experiments run as a single Kubernetes Indexed Job \citep{k8sindexedjob} with 28 completions.
+Kubernetes gives each pod an index $i \in [0, 27]$. Pod $i$ runs every experiment that holds out
+subject $i$, plus random-window fold $i$ for $i<5$ and the pooled split on pod~0. Each pod requests
+1~CPU and 2~GiB, which keeps it within Nautilus's resource-usage policy \citep{nrp2026}, and writes one
+JSON file per fold to the PVC. A final step aggregates the JSON files into the tables and figures
+below. \TODO{wall-clock: Job finished in N min vs.\ M CPU-min sequential}.
+
+\begin{figure}[t]
+\centering\small
+\begin{verbatim}
+ git push --> GitLab CI (Kaniko) --> registry image ---------------+
+ GAMEEMO --> feature extraction --> gameemo_de.npz --> PVC /data   |
+                                                         |         v
+               Indexed Job: pod 0 ... pod 27  (1 CPU / 2 GiB each, one subject each)
+                                                         |
+                       /data/results/<protocol>/<run>/fold_XX.json --> aggregate, figures
+\end{verbatim}
+\caption{Pipeline on Nautilus. Code reaches the cluster only as a CI-built image; data only through
+the PVC.}
+\label{fig:arch}
+\end{figure}
+
+% ---------------------------------------------------------------- 4
+\section{Results}
+Table~\ref{tab:results} and Figure~\ref{fig:protocols} give the main result. \TODO{2--3 sentences:
+random-window accuracy, LOSO accuracy, the size of the gap; which model is best under LOSO.}
+
+\begin{table}[t]
+\centering\small
+\caption{Accuracy by protocol and model (mean $\pm$ SD over folds; chance = 25\%).}
+\label{tab:results}
+\resizebox{\linewidth}{!}{\input{results_table.tex}}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{protocol_comparison.pdf}
+\caption{Window accuracy for each protocol and model. Error bars show SD over folds; the dashed line
+is chance.}
+\label{fig:protocols}
+\end{figure}
+
+\TODO{Within-block paragraph: does a subject's own model still work on the later part of a
+recording? If it is near chance, random-window accuracy came from overlapping windows; if it stays
+high, the recording itself has a stable signature.}
+
+Figure~\ref{fig:subjects} breaks LOSO accuracy down by subject. \TODO{spread: best/worst subject,
+how many are above chance.} Figure~\ref{fig:confusion} compares the confusion matrices.
+\TODO{which classes are confused under LOSO, e.g.\ low vs.\ high arousal.}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{per_subject.pdf}
+\caption{Per-subject accuracy for the best LOSO model: the subject's own within-block model vs.\ a
+model trained only on the other 27 subjects. Subjects are sorted by LOSO accuracy.}
+\label{fig:subjects}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.85\linewidth]{confusion.pdf}
+\caption{Row-normalized confusion matrices summed over folds.}
+\label{fig:confusion}
+\end{figure}
+
+% ---------------------------------------------------------------- 5
+\section{Discussion}
+\TODO{Interpretation (4--6 sentences): why random windows are inflated (overlapping windows +
+one-block-per-class design means the model can identify the recording instead of the emotion);
+what LOSO says about consumer-headset emotion recognition; effect of subject z-scoring and why it is
+only partly legitimate.}
+
+\textbf{Limitations.} Each emotion is a single block per subject, so emotion is confounded with
+time-on-task and recording order, and no split of GAMEEMO can fully separate them \citep{li2021perils}.
+Labels are the intended emotion of each game rather than self-reports. Hyperparameters were not
+tuned, which may understate the best achievable LOSO accuracy, but this keeps every protocol
+comparable. Only one random seed was used for the random-window folds.
+
+\textbf{Cloud lessons.} Running one subject per pod made the 28-fold LOSO evaluation embarrassingly
+parallel, and the Indexed Job replaced the bash loops our earlier project used on a single VM.
+Building the image in CI meant every pod ran the same commit. Most of the practical friction was in
+authentication (GitLab token scopes and roles) rather than computation.
+
+% ---------------------------------------------------------------- 6
+\section{Conclusion}
+\label{sec:conclusion}
+\TODO{2--3 sentences restating the gap and the recommendation: report subject-independent results,
+split by recording or subject, never by overlapping window.} Future work: run the same protocols on
+SEED-IV once access is granted, adding its eye-movement features for EEG+eye fusion (already
+supported by the code); add a temporal model over consecutive windows on a GPU pod; and tune
+hyperparameters with nested, subject-grouped cross-validation.
+
+\bibliographystyle{apalike}
+\bibliography{refs}
+
+\end{document}

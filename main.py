@@ -83,21 +83,35 @@ def differential_entropy(signal, fs, win_s, step_s):
 
 
 def find_gameemo_files(data_dir, variant):
-    """Map (subject, game) -> CSV path. Preprocessed files are S01G1AllChannels.csv,
-    raw files S01G1AllRawChannels.csv (the folder layout around them does not matter)."""
+    """Map (subject, game) -> file. The original release names files S01G1AllChannels.csv
+    (preprocessed) and S01G1AllRawChannels.csv (raw); re-uploads vary, so any .csv/.mat whose
+    name contains S<subject> ... G<game> is accepted, "raw" anywhere in the path marks raw data,
+    and CSV is preferred over .mat. The folder layout does not matter."""
     files = {}
     # os.walk, not glob("**"): glob skips dot-folders, and GAMEEMO keeps its CSVs in ".csv format/".
     for root, _, names in os.walk(os.path.expanduser(data_dir)):
         for name in names:
-            m = re.match(r"S(\d+)G(\d)(All)?(Raw)?Channels\.csv$", name, re.I)
-            if m and bool(m.group(4)) == (variant == "raw"):
-                files[(int(m.group(1)), int(m.group(2)))] = os.path.join(root, name)
+            stem, ext = os.path.splitext(name)
+            m = re.search(r"S(\d{1,2})\D{0,12}?G(\d)", stem, re.I)
+            if not m or ext.lower() not in (".csv", ".mat") or "sam" in stem.lower():
+                continue
+            path = os.path.join(root, name)
+            if ("raw" in path.lower()) != (variant == "raw"):
+                continue
+            key = (int(m.group(1)), int(m.group(2)))
+            if key not in files or (ext.lower() == ".csv" and files[key].lower().endswith(".mat")):
+                files[key] = path
     if not files:
-        sys.exit(f"No GAMEEMO {variant} CSVs (S01G1AllChannels.csv ...) under {data_dir}")
+        sys.exit(f"No GAMEEMO {variant} files (e.g. S01G1AllChannels.csv) under {data_dir}")
     return files
 
 
 def read_gameemo_csv(path):
+    if path.lower().endswith(".mat"):  # largest 2-D numeric array, oriented (samples, channels)
+        arrays = [np.asarray(v) for k, v in loadmat(path).items() if not k.startswith("__")]
+        arrays = [a for a in arrays if a.ndim == 2 and np.issubdtype(a.dtype, np.number)]
+        a = max(arrays, key=lambda a: a.size).astype(float)
+        return np.nan_to_num(a.T if a.shape[0] < a.shape[1] else a)
     import pandas as pd  # only needed for extraction
     df = pd.read_csv(path)
     cols = {c.strip().upper(): c for c in df.columns}

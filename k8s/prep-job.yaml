@@ -1,0 +1,60 @@
+# Step 1 on the cluster: download GAMEEMO from Kaggle straight onto the PVC (the JupyterHub home
+# is too small) and extract the differential-entropy features to /data/gameemo_de.npz.
+# Needs the Kaggle API key as a Secret (scripts/nautilus_all.sh creates it):
+#   kubectl -n gp-engine-mizzou-dsa-cloud create secret generic bxnwx2-kaggle --from-file=kaggle.json=$HOME/kaggle.json
+#   kubectl -n gp-engine-mizzou-dsa-cloud create -f k8s/prep-job.yaml
+#   kubectl -n gp-engine-mizzou-dsa-cloud logs -f job/job-bxnwx2-prep
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: job-bxnwx2-prep
+spec:
+  backoffLimit: 1
+  ttlSecondsAfterFinished: 86400
+  template:
+    spec:
+      automountServiceAccountToken: false
+      restartPolicy: Never
+      containers:
+      - name: prep
+        image: gitlab-registry.nrp-nautilus.io/bxnwx2/eeg-emotion-nautilus:latest
+        imagePullPolicy: Always
+        workingDir: /app
+        command: ["sh", "-c"]
+        args:
+        - |
+          set -e
+          RAW=/data/gameemo_raw
+          if [ ! -f $RAW/.download_complete ]; then
+            mkdir -p ~/.kaggle && cp /secrets/kaggle/kaggle.json ~/.kaggle/ && chmod 600 ~/.kaggle/kaggle.json
+            pip install -q kaggle
+            rm -rf $RAW && mkdir -p $RAW
+            kaggle datasets download -d wajahat1064/emotion-recognition-using-eeg-and-computer-games -p $RAW --unzip
+            touch $RAW/.download_complete
+          fi
+          echo "== dataset on PVC"; du -sh $RAW
+          find $RAW -type f | sed 's/.*\.//' | sort | uniq -c
+          find $RAW -type f | head -40
+          rm -rf /data/results /data/reports          # start from a clean results folder
+          python main.py --dataset gameemo --data-dir $RAW --inspect
+          python main.py --dataset gameemo --data-dir $RAW --extract /data/gameemo_de.npz
+        resources:
+          requests:
+            cpu: "1"
+            memory: 4Gi
+          limits:
+            cpu: "1"
+            memory: 4Gi
+        volumeMounts:
+        - name: bxnwx2-pv
+          mountPath: /data
+        - name: kaggle
+          mountPath: /secrets/kaggle
+          readOnly: true
+      volumes:
+      - name: bxnwx2-pv
+        persistentVolumeClaim:
+          claimName: bxnwx2-pv
+      - name: kaggle
+        secret:
+          secretName: bxnwx2-kaggle
