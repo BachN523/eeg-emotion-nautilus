@@ -88,15 +88,17 @@ def find_gameemo_files(data_dir, variant):
     name contains S<subject> ... G<game> is accepted, "raw" anywhere in the path marks raw data,
     and CSV is preferred over .mat. The folder layout does not matter."""
     files = {}
+    data_dir = os.path.expanduser(data_dir)
     # os.walk, not glob("**"): glob skips dot-folders, and GAMEEMO keeps its CSVs in ".csv format/".
-    for root, _, names in os.walk(os.path.expanduser(data_dir)):
+    for root, _, names in os.walk(data_dir):
         for name in names:
             stem, ext = os.path.splitext(name)
             m = re.search(r"S(\d{1,2})\D{0,12}?G(\d)", stem, re.I)
             if not m or ext.lower() not in (".csv", ".mat") or "sam" in stem.lower():
                 continue
             path = os.path.join(root, name)
-            if ("raw" in path.lower()) != (variant == "raw"):
+            # look for "raw" only below data_dir, so a folder like /data/gameemo_raw does not count
+            if ("raw" in os.path.relpath(path, data_dir).lower()) != (variant == "raw"):
                 continue
             key = (int(m.group(1)), int(m.group(2)))
             if key not in files or (ext.lower() == ".csv" and files[key].lower().endswith(".mat")):
