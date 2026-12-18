@@ -140,3 +140,13 @@ ValueError: all the input array dimensions except for the concatenation axis mus
 [02:54:20] cluster refused the request (attempt 7/40); retrying in 60 s
 [02:55:26] cluster refused the request (attempt 8/40); retrying in 60 s
 [02:56:27] cluster refused the request (attempt 9/40); retrying in 60 s
+[02:57:27] cluster refused the request (attempt 10/40); retrying in 60 s
+[02:58:28] cluster refused the request (attempt 11/40); retrying in 60 s
+[02:59:29] cluster refused the request (attempt 12/40); retrying in 60 s
+[03:00:30] cluster refused the request (attempt 13/40); retrying in 60 s
+[03:01:31] cluster refused the request (attempt 14/40); retrying in 60 s
+[03:02:32] cluster refused the request (attempt 15/40); retrying in 60 s
+[03:04:32] cluster refused the request (attempt 16/40); retrying in 60 s
+[03:05:34] Kaggle secret ready
+fatal: unable to access 'https://gitlab.nrp-nautilus.io/bxnwx2/eeg-emotion-nautilus.git/': The requested URL returned error: 500
+[03:05:37] STOPPED: git push failed (token needs write_repository)
